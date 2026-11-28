@@ -1215,6 +1215,16 @@
       .gv-sep { width:100%; display:flex; align-items:center; gap:.75rem; color:var(--text-light); font:600 .72rem 'Inter',sans-serif; text-transform:uppercase; letter-spacing:.1em; margin:.6rem 0 .2rem; }
       .gv-sep::before, .gv-sep::after { content:""; flex:1; height:1px; background:var(--border); }
       .gv-detail { margin-top:1rem; background:var(--white); border:1px solid var(--border); border-left:5px solid var(--accent); border-radius:12px; padding:1rem 1.2rem; box-shadow:var(--shadow); }
+      .gv-org { position:relative; }
+      .gv-ul { margin:.3rem 0 0 1.2rem !important; padding:0 !important; font-size:.92rem; list-style:disc outside !important; } .gv-ul li { display:list-item !important; list-style:disc outside !important; margin:.3rem 0 !important; padding:0 !important; border:0 !important; background:none !important; } .gv-ul li::before { content:none !important; } .gv-ul li::marker { color:var(--accent); }
+      .gv-hint { text-align:center; font-size:.85rem; color:var(--text-light); margin:.9rem 0 0; }
+      .gv-pop { position:absolute; z-index:40; background:var(--white); border:1px solid var(--border); border-top:4px solid var(--accent); border-radius:12px; padding:.9rem 1.1rem 1rem; box-shadow:0 14px 34px rgba(0,0,0,.18); text-align:left; animation:lbIn .15s ease-out; }
+      .gv-pop::before { content:""; position:absolute; top:-11px; left:calc(var(--ax,50%) - 7px); border:7px solid transparent; border-bottom-color:var(--accent); }
+      .gv-pop h4 { margin:0 1.5rem .4rem 0; font:600 1rem 'Inter',sans-serif; color:var(--primary); }
+      .gv-pop p { margin:0; font-size:.9rem; line-height:1.55; }
+      .gv-pop-x { position:absolute; top:.45rem; right:.6rem; border:0; background:none; font-size:1.3rem; line-height:1; color:var(--text-light); cursor:pointer; }
+      .gv-pop.inl { position:relative; width:100% !important; margin:.1rem 0 .4rem; }
+      .gv-pop.inl::before { display:none; }
       .gv-detail h4 { margin:0 0 .5rem; font:600 1.05rem 'Inter',sans-serif; color:var(--primary); }
       .gv-kpis { display:flex; flex-wrap:wrap; gap:.5rem; margin:.4rem 0 .6rem; }
       .gv-kpi { background:var(--bg); border-radius:999px; padding:.25rem .75rem; font-size:.8rem; }
@@ -1336,9 +1346,9 @@
     <div class="gv-pane" id="gv-s4">
       <h3 class="gv-h" style="margin-top:0">Les comités : qui siège où</h3>
       <div class="gv-cards">
-        <div class="gv-card"><h5>Comités internes</h5><p>Négociation, négociation centrale et protection des renseignements personnels (Loi 25).</p></div>
-        <div class="gv-card"><h5>Comité de relations professionnelles</h5><p>Paritaire, trois représentants de chaque partie : échanges, questions d'intérêt commun et règlement des litiges (<a href="#entente/21.01">art. 21</a>).</p></div>
-        <div class="gv-card"><h5>Comité de santé et de sécurité</h5><p>Paritaire et obligatoire selon la loi depuis le 2025-10-01 pour les établissements de 20 travailleurs et plus. <b>À constituer</b> : c'est un mécanisme distinct du comité de relations professionnelles.</p></div>
+        <div class="gv-card"><h5>Comités internes</h5><ul class="gv-ul"><li>Comité de négociation</li><li>Comité de négociation centrale</li><li>Comité de protection des renseignements personnels (Loi 25)</li></ul></div>
+        <div class="gv-card"><h5>Comité de relations professionnelles</h5><ul class="gv-ul"><li>Paritaire : trois représentants de chaque partie</li><li>Échanges et questions d'intérêt commun</li><li>Règlement des litiges (<a href="#entente/21.01">art. 21</a>)</li></ul></div>
+        <div class="gv-card"><h5>Comité de santé et de sécurité</h5><ul class="gv-ul"><li>Paritaire</li><li>Obligatoire selon la loi depuis le 2025-10-01 (établissements de 20 travailleurs et plus)</li><li>Distinct du comité de relations professionnelles</li><li><b>À constituer</b></li></ul></div>
       </div>
       <div class="tb-wrap" style="margin-top:1.2rem"><table class="tb"><thead><tr><th>Rôle</th><th>Négociation</th><th>Négociation centrale</th><th>Relations professionnelles</th><th>Santé et sécurité</th></tr></thead><tbody>
         <tr><td data-l="Rôle"><b>Président</b></td><td data-l="Négociation">De droit</td><td data-l="Négo. centrale">De droit</td><td data-l="Relations">De droit</td><td data-l="SST">De droit</td></tr>
@@ -1371,7 +1381,7 @@
           <div class="gv-node ext" data-n="sst"><b>Comité de santé et sécurité</b><div class="gv-num">2</div><span>représentants SST, 1 par secteur · paritaire</span></div>
         </div>
       </div>
-      <div class="gv-detail" id="gv-detail"></div>
+      <p class="gv-hint">Survolez ou touchez une instance pour voir son rôle.</p>
     </div>
 
     <div class="gv-pane" id="gv-p2">
@@ -1430,14 +1440,37 @@
         crp:{t:'Comité de relations professionnelles (CRP)', k:['Paritaire','Représentants nommés par le CMEL'], d:'Lieu d’échange avec la partie patronale sur les affaires courantes et l’application de l’entente (art. 21 de l’entente de travail).'},
         sst:{t:'Comité de santé et sécurité du travail', k:['Paritaire','Distinct du CRP'], d:'Comité prévu par la Loi sur la santé et la sécurité du travail. Nos représentants, un par secteur, y portent les enjeux de prévention.'}
       };
-      const box = document.getElementById('gv-detail');
-      function show(k, el){
-        document.querySelectorAll('.gv-node').forEach(n=>n.classList.remove('sel')); el.classList.add('sel');
-        const n = N[k];
-        box.innerHTML = `<h4>${n.t}</h4><div class="gv-kpis">${n.k.map(x=>`<span class="gv-kpi"><b>•</b> ${x}</span>`).join('')}</div><p style="margin:0">${n.d}</p>`;
+      const org=document.querySelector('#gv-p1 .gv-org'), pop=document.createElement('div');
+      pop.className='gv-pop'; pop.setAttribute('role','tooltip'); pop.hidden=true; org.appendChild(pop);
+      const hoverOK=matchMedia('(hover:hover) and (pointer:fine)').matches;
+      let cur=null, pinned=false, tm=null;
+      function place(el){
+        if(innerWidth<=860){ pop.classList.add('inl'); el.after(pop); pop.style.left=pop.style.top=''; return; }
+        pop.classList.remove('inl'); if(pop.parentNode!==org) org.appendChild(pop);
+        const o=org.getBoundingClientRect(), r=el.getBoundingClientRect(), w=Math.min(380,o.width-16);
+        pop.style.width=w+'px';
+        let left=r.left-o.left+r.width/2-w/2; left=Math.max(8,Math.min(left,o.width-w-8));
+        pop.style.left=left+'px'; pop.style.top=(r.bottom-o.top+10)+'px';
+        pop.style.setProperty('--ax',(r.left-o.left+r.width/2-left)+'px');
       }
-      document.querySelectorAll('.gv-node').forEach(el => { el.tabIndex=0; el.onclick=()=>show(el.dataset.n, el); el.onkeydown=e=>{ if(e.key==='Enter') show(el.dataset.n, el); }; });
-      show('ag', document.querySelector('.gv-node[data-n="ag"]'));
+      function open(el,pin){
+        clearTimeout(tm); const n=N[el.dataset.n]; if(!n) return;
+        document.querySelectorAll('.gv-node').forEach(x=>{x.classList.toggle('sel',x===el); x.setAttribute('aria-expanded',x===el?'true':'false');});
+        pop.innerHTML=`<button type="button" class="gv-pop-x" aria-label="Fermer">×</button><h4>${n.t}</h4><ul class="gv-ul">${n.k.map(x=>`<li>${x}</li>`).join('')}</ul><p style="margin-top:.6rem">${n.d}</p>`;
+        pop.hidden=false; cur=el; pinned=!!pin; place(el);
+        pop.querySelector('.gv-pop-x').onclick=e=>{e.stopPropagation(); close(true);};
+      }
+      function close(force){ if(pinned&&!force) return; pop.hidden=true; pinned=false; if(cur){cur.classList.remove('sel'); cur.setAttribute('aria-expanded','false');} cur=null; }
+      const later=()=>{ clearTimeout(tm); tm=setTimeout(()=>close(false),180); };
+      document.querySelectorAll('#gv-p1 .gv-node').forEach(el=>{
+        el.tabIndex=0; el.setAttribute('aria-expanded','false');
+        if(hoverOK){ el.addEventListener('mouseenter',()=>{ if(!pinned||cur!==el) open(el,false); }); el.addEventListener('mouseleave',later); }
+        el.onclick=()=>{ if(cur===el&&pinned) close(true); else open(el,true); };
+        el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.onclick(); } if(e.key==='Escape') close(true); };
+      });
+      pop.addEventListener('mouseenter',()=>clearTimeout(tm)); pop.addEventListener('mouseleave',later);
+      document.addEventListener('click',e=>{ if(cur&&!e.target.closest('.gv-node,.gv-pop')) close(true); });
+      addEventListener('resize',()=>{ if(cur&&!pop.hidden) place(cur); });
       document.querySelectorAll('.gv-tabs .cal-chip').forEach(b => b.onclick = () => {
         document.querySelectorAll('.gv-tabs .cal-chip').forEach(x=>x.classList.remove('on')); b.classList.add('on');
         document.querySelectorAll('.gv-pane').forEach(p=>p.classList.toggle('on', p.id===b.dataset.p));
