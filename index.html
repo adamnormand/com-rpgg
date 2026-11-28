@@ -732,7 +732,7 @@
         const d=e.docs; let rows=docRow('📨',(d.odj&&d.odj===d.avis)?'Avis de convocation et ordre du jour':'Avis de convocation',d.avis)+(d.avis0?docRow('📨','Avis initial (avant modification)',d.avis0):'')+(d.odj&&d.odj!==d.avis?docRow('📋','Ordre du jour',d.odj):'')+docRow('🖋️','Procès-verbal',d.pv,d.pvnote)+(d.extra||[]).map(x=>docRow('📄',x[0],x[1])).join('')+(d.cr?docRow('💬','Compte rendu (avec la partie patronale)',d.cr):'');
         if(rows) h+='<div class="lb-docs">'+rows+'</div>';
         h+='<div class="lb-actions">'+(e.d&&isUp(e)?`<a class="btn dark" download="RPGG-${e.d}.ics" href="${ics(e)}">📅 Ajouter à mon agenda</a>`:'')+(e.mail?`<a class="btn light" href="mailto:${e.mail}?subject=Candidature%20-%20%C3%A9lections%202027-01-27">✉ Envoyer ma candidature</a>`:'')+'</div>';
-        if(url(d.avis)&&/drive\.google\.com\/file\/d\//.test(d.avis)&&isUp(e)) h+=`<iframe class="lb-frame" src="${d.avis.replace(/\/view.*$/,'/preview')}" title="Avis de convocation"></iframe>`;
+        const PV={'1lRV9ID7c0FrmVoTvEP8Slr0nPUrvM8zT':'documents/2026-11-28-CMEX-avis-convocation-2026-12-03.pdf','13j4IobhR0lm1MlpRRIfRMT_AUo5JxibQ':'documents/2026-11-28-CMEL-avis-convocation-2026-12-03.pdf'}; const fid=(String(d.avis).match(/\/d\/([\w-]+)/)||[])[1]; if(fid&&PV[fid]&&isUp(e)) h+=`<iframe class="lb-frame" src="${PV[fid]}#view=FitH" title="Avis de convocation"></iframe>`;
         $('lb-body').innerHTML=h; lb.classList.add('open'); document.body.style.overflow='hidden'; lb.querySelector('.lb-close').focus();
       }
       function close(){ lb.classList.remove('open'); document.body.style.overflow=''; $('lb-body').innerHTML=''; }
