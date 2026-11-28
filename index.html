@@ -441,6 +441,26 @@
       .hero p { display:none; } .hero h1 { margin:0; }
     }
 
+
+    /* PANNEAU LATÉRAL PLEINE HAUTEUR (ordinateur) */
+    @media (min-width: 861px) {
+      header { display:none; }
+      body { padding-left:260px; }
+      .container.app { display:block; max-width:1180px; padding:2rem 2.5rem 2.5rem; }
+      .container.app > section { margin:0; }
+      .sidenav { position:fixed; left:0; top:0; bottom:0; width:260px; border-radius:0; border:0; border-right:1px solid var(--border); padding:1.5rem 1rem 1rem; gap:.25rem; z-index:200; overflow-y:auto; box-shadow:2px 0 12px rgba(0,0,0,.05); }
+      .sidenav .sn-logo { display:block; border-radius:0; padding:0 .4rem 1.5rem; margin-bottom:.75rem; border-bottom:1px solid var(--border); border-left:0; background:none !important; }
+      .sidenav .sn-logo img { width:100%; max-width:210px; height:auto; display:block; }
+      .sn-foot { margin-top:auto; padding:.75rem .5rem 0; font-size:.72rem; color:var(--text-light); border-top:1px solid var(--border); }
+      .hero { border-radius:14px; overflow:hidden; margin-bottom:1.75rem; padding:3.5rem 2.5rem !important; text-align:right !important; }
+      .hero p { margin:0 0 0 auto !important; }
+      footer { display:none; }
+    }
+    @media (max-width: 860px) {
+      .sidenav .sn-logo, .sn-foot { display:none; }
+      .hero { margin:0; }
+    }
+    .hero.hidden { display:none !important; }
     /* EN-TÊTES DE SECTION : collants sur ordinateur, filtres repliables sur mobile */
     .sec-head { position:sticky; top:var(--hh,95px); z-index:20; background:var(--white); margin:-2.5rem -2.5rem 1.25rem; padding:1.75rem 2.5rem .9rem; border-radius:8px 8px 0 0; border-bottom:1px solid var(--border); }
     .sec-head.stuck { box-shadow:0 8px 14px -10px rgba(0,0,0,.25); border-radius:0; }
@@ -522,24 +542,26 @@
   </div>
 </header>
 
-<!-- HERO -->
-<div class="hero">
-  <div class="hero-content">
-    <h1>Restez informés, restez unis</h1>
-    <p>Bienvenue sur le portail des membres du Regroupement des pompiers volontaires du Grand Gaspé, conçu pour permettre aux membres un accès simple et rapide pour consulter les dernières nouvelles, accéder aux documents importants et suivre le calendrier des événements.</p>
-  </div>
-</div>
-
 <div class="container app">
 
   <nav class="sidenav" aria-label="Menu principal">
+    <a class="sn-logo" href="#nouvelles" data-s="nouvelles" aria-label="Accueil"><img src="images/rpgg_logo_long.png" alt="Regroupement des pompiers volontaires du Grand Gaspé"></a>
     <a href="#nouvelles" data-s="nouvelles"><span>📰</span>Nouvelles</a>
     <a href="#calendrier" data-s="calendrier"><span>📅</span>Calendrier</a>
     <a href="#documents" data-s="documents"><span>📄</span>Documents</a>
     <a href="#gouvernance" data-s="gouvernance"><span>🏛️</span>Gouvernance</a>
     <a href="#ressources" data-s="ressources"><span>🧰</span>Ressources</a>
     <a href="#contact" data-s="contact"><span>✉️</span>Contact</a>
+    <div class="sn-foot">© 2024-2026 RPGG</div>
   </nav>
+
+  <!-- HERO -->
+<div class="hero" id="hero">
+  <div class="hero-content">
+    <h1>Restez informés, restez unis</h1>
+    <p>Bienvenue sur le portail des membres du Regroupement des pompiers volontaires du Grand Gaspé, conçu pour permettre aux membres un accès simple et rapide pour consulter les dernières nouvelles, accéder aux documents importants et suivre le calendrier des événements.</p>
+  </div>
+</div>
 
   <!-- COMMUNICATIONS : onglet latéral -->
   <button id="pf-tab" class="pf-tab" aria-controls="pf-panel">✉ Vos communications</button>
@@ -1196,7 +1218,8 @@ function toggleCollapsible(el) {
   function show(id, scroll){
     if(!ids.includes(id)) id='nouvelles';
     secs.forEach(x=>x.classList.toggle('on',x.id===id));
-    links.forEach(a=>{ const on=a.dataset.s===id; a.classList.toggle('on',on); if(on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); if(on&&innerWidth<=860) a.scrollIntoView({inline:'center',block:'nearest'}); });
+    const hr=document.getElementById('hero'); if(hr) hr.classList.toggle('hidden', id!=='nouvelles');
+    links.filter(a=>!a.classList.contains('sn-logo')).forEach(a=>{ const on=a.dataset.s===id; a.classList.toggle('on',on); if(on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); if(on&&innerWidth<=860) a.scrollIntoView({inline:'center',block:'nearest'}); });
     window.dispatchEvent(new Event('resize'));
     if(scroll){ const top=document.querySelector('.container.app').getBoundingClientRect().top+scrollY-hdr.offsetHeight-(innerWidth<=860?0:16); if(scrollY>top) scrollTo({top,behavior:'smooth'}); }
   }
