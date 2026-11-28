@@ -461,6 +461,12 @@
       .hero { margin:0; }
     }
     .hero.hidden { display:none !important; }
+
+    /* ACCUEIL PLEINE HAUTEUR */
+    .hero { display:flex; flex-direction:column; justify-content:center; align-items:flex-end; text-align:right !important; }
+    .hero-content { max-width:760px; }
+    @media (min-width: 861px) { .hero { min-height:calc(100vh - 4.5rem); margin-bottom:0 !important; padding:4rem 4rem !important; } .hero h1 { font-size:3.2rem !important; } .hero p { font-size:1.15rem; } }
+    @media (max-width: 860px) { .hero { min-height:calc(100vh - var(--hh,64px) - 3.2rem); padding:2rem 1.5rem !important; } .hero p { display:block !important; font-size:1rem !important; } .hero h1 { font-size:1.9rem !important; margin-bottom:1rem !important; } }
     /* EN-TÊTES DE SECTION : collants sur ordinateur, filtres repliables sur mobile */
     .sec-head { position:sticky; top:var(--hh,95px); z-index:20; background:var(--white); margin:-2.5rem -2.5rem 1.25rem; padding:1.75rem 2.5rem .9rem; border-radius:8px 8px 0 0; border-bottom:1px solid var(--border); }
     .sec-head.stuck { box-shadow:0 8px 14px -10px rgba(0,0,0,.25); border-radius:0; }
@@ -545,7 +551,8 @@
 <div class="container app">
 
   <nav class="sidenav" aria-label="Menu principal">
-    <a class="sn-logo" href="#nouvelles" data-s="nouvelles" aria-label="Accueil"><img src="images/rpgg_logo_long.png" alt="Regroupement des pompiers volontaires du Grand Gaspé"></a>
+    <a class="sn-logo" href="#accueil" data-s="accueil" aria-label="Accueil"><img src="images/rpgg_logo_long.png" alt="Regroupement des pompiers volontaires du Grand Gaspé"></a>
+    <a href="#accueil" data-s="accueil"><span>🏠</span>Accueil</a>
     <a href="#nouvelles" data-s="nouvelles"><span>📰</span>Nouvelles</a>
     <a href="#calendrier" data-s="calendrier"><span>📅</span>Calendrier</a>
     <a href="#documents" data-s="documents"><span>📄</span>Documents</a>
@@ -1216,9 +1223,9 @@ function toggleCollapsible(el) {
   const ids=secs.map(x=>x.id), hdr=document.querySelector('header');
   const setH=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeight+'px'); setH(); addEventListener('resize',setH);
   function show(id, scroll){
-    if(!ids.includes(id)) id='nouvelles';
+    if(!ids.includes(id)) id='accueil';
     secs.forEach(x=>x.classList.toggle('on',x.id===id));
-    const hr=document.getElementById('hero'); if(hr) hr.classList.toggle('hidden', id!=='nouvelles');
+    const hr=document.getElementById('hero'); if(hr) hr.classList.toggle('hidden', id!=='accueil');
     links.filter(a=>!a.classList.contains('sn-logo')).forEach(a=>{ const on=a.dataset.s===id; a.classList.toggle('on',on); if(on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); if(on&&innerWidth<=860) a.scrollIntoView({inline:'center',block:'nearest'}); });
     window.dispatchEvent(new Event('resize'));
     if(scroll){ const top=document.querySelector('.container.app').getBoundingClientRect().top+scrollY-hdr.offsetHeight-(innerWidth<=860?0:16); if(scrollY>top) scrollTo({top,behavior:'smooth'}); }
