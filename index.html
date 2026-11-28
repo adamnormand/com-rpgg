@@ -660,6 +660,10 @@
       .en-opts { gap:.7rem; flex-direction:column; align-items:flex-start; }
       .en-cl { grid-template-columns:1fr; gap:.1rem; }
     }
+
+    .gv-list { margin:.3rem 0 1rem 1.2rem; } .gv-list li { margin:.3rem 0; }
+    .gv-cmp td.us, .gv-cmp th.us { background:#FDF2F4; }
+    .gv-pane a { color:var(--accent); }
 </style>
 </head>
 <body>
@@ -682,6 +686,7 @@
     <a href="#calendrier" data-s="calendrier"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendrier</a>
     <a href="#documents" data-s="documents"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Documents</a>
     <a href="#entente" data-s="entente"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c2.5-1.2 5.5-1.2 9 .8 3.5-2 6.5-2 9-.8V19c-2.5-1.2-5.5-1.2-9 .8-3.5-2-6.5-2-9-.8z"/><path d="M12 6.3v13.5"/></svg>Entente</a>
+    <a href="#enjeux" data-s="enjeux"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6M9 7h3"/></svg>Dossiers</a>
     <a href="#gouvernance" data-s="gouvernance"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10"/><path d="M2.5 10 12 4l9.5 6z"/></svg>Gouvernance</a>
     <a href="#ressources" data-s="ressources"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Ressources</a>
     <a href="#contact" data-s="contact"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>Contact</a>
@@ -894,7 +899,7 @@
         return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(b); };
       const ST={np:'Non publié en ligne',adopt:'À adopter à la prochaine assemblée générale',after:'Publié après adoption',soon:'Sera publié avec la convocation'};
       const docRow=(ic,lab,v,note)=>{ if(!v) return ''; const ok=url(v); const txt=ok?(note||'Disponible'):(v.startsWith('@')?'Publié au plus tard le '+v.slice(1):ST[v]||v);
-        return `<div class="lb-doc ${ok?'ok':''}"><div class="ic">${ok?'✓':ic}</div><div><b>${lab}</b><span>${txt}</span></div>${ok?`<a class="btn light" href="${v}" target="_blank" rel="noopener">Ouvrir</a>`:''}</div>`; };
+        return `<div class="lb-doc ${ok?'ok':''}"><div><b>${lab}</b><span>${txt}</span></div>${ok?`<a class="btn light" href="${v}" target="_blank" rel="noopener">Ouvrir</a>`:''}</div>`; };
       const lb=$('lb');
       function open(i){
         const e=EV[i], g=G[e.g];
@@ -1080,9 +1085,52 @@
 
 
   <!-- GOUVERNANCE -->
+
+  <section id="enjeux">
+    <h2>Dossiers en cours</h2>
+    <div class="ej-bar">
+      <div class="ej-f"></div>
+    </div>
+    <p class="gv-lead">Les enjeux que le Regroupement porte auprès de la partie patronale, y compris ceux soulevés lors de la dernière négociation et non réglés à la signature du 2025-12-10, et les modifications qu'il recommande d'apporter à l'entente. Ces recommandations sont des orientations : elles ne lient aucune partie tant qu'elles ne sont pas adoptées par les membres et convenues à la table.</p>
+    <div class="ej-sum" id="ej-sum"></div>
+    <div id="ej-list"></div>
+    <p class="gv-src">Mis à jour le 2026-11-28. Les numéros d'article renvoient au texte de l'entente 2023 dans la section Entente.</p>
+    <style>
+      .ej-f { display:flex; flex-wrap:wrap; gap:.5rem; }
+      .ej-sum { display:flex; flex-wrap:wrap; gap:.5rem; margin:0 0 1rem; }
+      .ej-sum span { font:600 .8rem 'Inter',sans-serif; padding:.3rem .7rem; border-radius:999px; background:var(--bg); border:1px solid var(--border); }
+      .ej-it { background:var(--white); border:1px solid var(--border); border-radius:14px; margin:0 0 .7rem; box-shadow:var(--shadow); }
+      .ej-it > summary { list-style:none; cursor:pointer; padding:.9rem 1.1rem; display:flex; gap:.8rem; align-items:center; }
+      .ej-it > summary::-webkit-details-marker { display:none; }
+      .ej-it > summary::after { content:'›'; margin-left:auto; font-size:1.4rem; color:var(--text-light); transition:transform .15s; }
+      .ej-it[open] > summary::after { transform:rotate(90deg); }
+      .ej-t { font:600 1rem 'Inter',sans-serif; color:var(--primary); }
+      .ej-c { font-size:.78rem; color:var(--text-light); }
+      .ej-st { font:600 .72rem 'Inter',sans-serif; text-transform:uppercase; letter-spacing:.03em; padding:.2rem .55rem; border-radius:6px; white-space:nowrap; background:#EEF0F3; color:#333; }
+      .ej-st.bad { background:#FDE7EA; color:#9B0D23; } .ej-st.mid { background:#FFF4DB; color:#7A5300; }
+      .ej-b { padding:0 1.1rem 1rem; }
+      .ej-b h6 { margin:.8rem 0 .3rem; font:600 .8rem 'Inter',sans-serif; text-transform:uppercase; letter-spacing:.04em; color:var(--text-light); }
+      .ej-b p { margin:0; } .ej-b ul { margin:.2rem 0 0 1.2rem; } .ej-b li { margin:.2rem 0; }
+      .ej-h { border-left:3px solid var(--accent); padding:.4rem .8rem; background:#FAFAFB; margin-top:.6rem !important; font-size:.92rem; }
+      .ej-a a { display:inline-block; margin:.2rem .35rem 0 0; padding:.15rem .5rem; border:1px solid var(--border); border-radius:6px; font-size:.82rem; color:var(--accent); text-decoration:none; }
+      @media (max-width:860px){ .ej-it > summary { flex-wrap:wrap; } }
+    </style>
+    <script>
+    (function(){
+      const E=[{"id": "grief", "c": "Mécanismes", "st": "Non réglé à la signature", "t": "Aucune procédure de grief ni de règlement des différends", "k": "L'article 7.03 renvoie à une « procédure régulière de litige » qui n'est définie nulle part dans l'entente. Aucun délai, aucune étape, aucun tiers neutre. En pratique, un membre qui conteste une décision n'a d'autre recours que les tribunaux civils, à ses frais.", "h": "Soulevé pendant la négociation de l'entente actuelle; non ajouté avant la signature du 2025-12-10. Le Regroupement continue de le porter au comité de relations professionnelles.", "r": ["Procédure écrite en trois étapes (supérieur, direction, arbitre), avec délais fixes à chaque étape.", "Arbitre neutre choisi sur une liste convenue ou désigné par le ministre du Travail.", "Décision finale et exécutoire, par arbitrage conventionnel (Code de procédure civile, art. 620 et suivants).", "Formulaire de grief en annexe et définition du mot « grief » à l'article des définitions.", "Toute mesure disciplinaire, rétrogradation ou application de l'entente peut faire l'objet d'un grief."], "a": ["7.03", "4.01", "7.01"]}, {"id": "taches", "c": "Postes et structure", "st": "Refusé à ce jour", "t": "Aucune description de tâches dans l'entente", "k": "L'entente nomme les grades, mais renvoie leurs fonctions à une « résolution du conseil » (art. 4.01). La partie patronale peut donc fixer et modifier le contenu des postes sans consulter le Regroupement. Les documents de restructuration ne contiennent que des sommaires; les descriptions complètes sont renvoyées « à l'affichage des postes ».", "h": "Demandé lors de la négociation; non intégré à la signature. Redemandé par lettre d'entente au comité de relations professionnelles, y compris à la rencontre du 2026-11-10 : la partie patronale a refusé. La seule description reçue (pompier technique mécanique) est une version de travail de février 2026, et non la version corrigée demandée le 2026-11-25.", "r": ["Descriptions de fonctions écrites pour chaque grade (pompier, lieutenant, capitaine, pompier technique mécanique), déposées avant toute mise en œuvre.", "Annexées à l'entente (annexe G) : elles ne changent plus sans avis.", "Processus clair : dépôt, révision par le comité, validation conjointe, signature.", "Toute modification de la nature ou de la classification d'un poste exige un avis au Regroupement et peut être contestée."], "a": ["4.01", "12.13"]}, {"id": "gestion", "c": "Mécanismes", "st": "Recommandation", "t": "Droit de gestion sans balises", "k": "L'article 2.02 réserve à l'Employeur « strictement » la sélection, la gestion et l'évaluation du personnel, sans critère ni recours. Le droit impose déjà la bonne foi et interdit l'abus de droit, mais l'entente ne le dit pas et ne prévoit aucun moyen de le faire respecter.", "h": "", "r": ["Inscrire que le droit de gestion s'exerce de façon raisonnable, de bonne foi et non arbitraire.", "Décisions touchant un membre motivées par écrit et contestables.", "Voir la page Gouvernance, rubrique « Droit de gestion », pour le détail par domaine."], "a": ["2.02"], "link": ["#gouvernance", "Droit de gestion"]}, {"id": "structure", "c": "Postes et structure", "st": "En discussion", "t": "Restructuration du service et droits acquis", "k": "La partie patronale met en place une nouvelle structure : deux chefs de secteur (cadres, hors de l'unité), un capitaine par secteur, des lieutenants et un poste de pompier technique mécanique à temps plein. L'abolition des postes de chef de caserne est annoncée pour le 2026-12-31. Les titres de l'entente (chef de caserne, chef de district) ne correspondent plus à cette structure.", "h": "Annoncée après la signature; aucune disposition de transition dans l'entente actuelle. L'article 15.02 ne protège les emplois et les conditions qu'« autant que possible ».", "r": ["Disposition de transition : salaire protégé pour les titulaires touchés, aucune rétrogradation imposée sans cause juste.", "Distinguer par écrit, pour chaque poste, une rétrogradation (cause juste, salaire protégé, grief) d'une conversion (latérale, consentie, statut et salaire maintenus).", "Postes consolidés comblés par affichage, à l'ancienneté à compétence suffisante.", "Chaque décision documentée, justifiée par écrit et ratifiée par le Regroupement (art. 2.03); aucune nomination unilatérale.", "Mettre à jour les titres et définitions de l'entente."], "a": ["15.02", "4.01", "6.03", "2.03"]}, {"id": "commandement", "c": "Postes et structure", "st": "Recommandation", "t": "Chaîne de commandement et délégation d'autorité", "k": "Personne ne peut prévoir qui répondra à un appel. Sans ligne de commandement écrite, l'autorité sur les lieux, le droit de refus et la discipline reposent sur l'interprétation de chacun.", "h": "", "r": ["Le grade prime : le plus haut grade qualifié présent commande jusqu'à la relève par un grade supérieur.", "À grade égal, l'ancienneté départage.", "Un officier de garde désigné par rotation hors des heures d'affaires.", "Seuls les cadres imposent une mesure disciplinaire; un lieutenant ne suspend pas un pompier.", "Le membre qui assume un rôle supérieur reçoit le taux correspondant (intérim)."], "a": ["4.01"]}, {"id": "mecanique", "c": "Conditions de travail", "st": "À corriger", "t": "Poste de pompier technique mécanique", "k": "L'entente est bâtie pour des pompiers à temps partiel payés à l'heure. Le projet de lettre d'entente reçu le 2026-11-10 prévoit une semaine de 35 heures, mais du temps supplémentaire seulement après 8 heures par jour ou 40 heures par semaine; des rappels de 3 heures minimum seulement le dimanche et les jours fériés; des renvois à une convention collective d'un autre groupe; aucune durée et aucun accès à un grief.", "h": "Projet en cours d'analyse par le Regroupement; il doit être voté par le conseil élargi avant toute signature.", "r": ["Échelle salariale distincte (annexe D bis), reflétant la qualification mécanique.", "Temps supplémentaire au-delà de l'horaire convenu de 35 heures.", "Règle du taux le plus élevé : en intervention, le membre n'est jamais payé moins (mécanicien, pompier ou officier selon son grade).", "Continuité de l'appel commencé pendant les heures régulières; hors des heures, taux du grade avec minimum de 3 heures (19.03).", "Conditions propres au poste écrites dans la lettre, sans renvoi dynamique à une autre convention; durée déterminée et accès au grief."], "a": ["19.03", "19.06"]}, {"id": "garde", "c": "Conditions de travail", "st": "Non réglé", "t": "Garde interne, garde externe et attribution des heures", "k": "L'entente ne définit ni la garde interne ni la garde externe. Des primes de garde externe pour des officiers ont été fixées par résolution municipale (25-08-026), hors du cadre collectif et sans ratification du Regroupement. L'attribution des journées de garde se fait sans règle écrite de répartition.", "h": "Le Regroupement a transmis une réserve de droits. Le dossier reste ouvert au comité de relations professionnelles.", "r": ["Définir la garde interne et la garde externe dans l'entente.", "Taux et modalités négociés par le Regroupement; aucun arrangement individuel.", "Attribution objective et vérifiable : grade et compétence requis d'abord, puis rotation ou disponibilité horodatée; à égalité, l'ancienneté.", "Registre consultable des gardes attribuées.", "Toute intervention pendant une garde est payée en sus de la prime."], "a": ["19.04", "19.05", "19.08", "2.03"]}, {"id": "canal", "c": "Mécanismes", "st": "Recommandation", "t": "Un seul canal de représentation", "k": "Le Regroupement est le représentant exclusif (2.01) et toute entente particulière doit être ratifiée par lui (2.03). Des discussions ou arrangements conclus directement avec un membre ou un groupe de membres contournent ce principe.", "h": "", "r": ["Interdire, des deux côtés, toute négociation de conditions de travail avec un membre ou un groupe sans le Regroupement.", "Toute entente conclue autrement est sans effet tant qu'elle n'est pas ratifiée.", "Toute fonction reconnue par la partie patronale doit figurer à l'entente."], "a": ["2.01", "2.03"]}, {"id": "sst", "c": "Santé et sécurité", "st": "À constituer", "t": "Comité de santé et de sécurité du travail", "k": "Depuis le 2025-10-01, le régime permanent de la Loi sur la santé et la sécurité du travail exige un comité paritaire dans les établissements de 20 travailleurs et plus. Le comité de relations professionnelles (art. 21) ne peut en tenir lieu. Une délégation en santé et sécurité a été établie par résolution municipale (26-06-032) sans composition paritaire.", "h": "La partie patronale souhaite deux représentants formés, un par secteur. Le Regroupement ouvrira le rôle aux candidatures des membres; un intérim est en place d'ici là.", "r": ["Article distinct de l'article 21, à composition paritaire avec deux coprésidents.", "Représentants des travailleurs élus par le Regroupement, pour un mandat fixe.", "Mandat légal : identification des risques, programme de prévention, enquêtes, recommandations.", "Représentants libérés, payés et formés; réunions à intervalles fixés.", "Adoption en assemblée, puis intégration à l'entente ou par lettre d'entente."], "a": ["21.01", "9.01"], "link": ["#gouvernance", "Comités"]}, {"id": "calendrier", "c": "Formation", "st": "Recommandation", "t": "Calendrier des entraînements et des formations", "k": "Les membres sont à temps partiel : un emploi principal, une famille, des engagements. L'entente fixe un minimum d'heures d'entraînement, mais ni calendrier, ni préavis, ni règle pour les changements.", "h": "", "r": ["Calendrier annuel publié au moins un an à l'avance.", "Pour chaque programme, calendrier officialisé par le bureau du Directeur dans les 15 jours ouvrables suivant le début, avec copie au Regroupement.", "Changements permis seulement en cas d'urgence, de météo ou de sécurité, d'indisponibilité du formateur ou de report convenu avec le Regroupement.", "Aucune pénalité pour un membre touché par un changement unilatéral."], "a": ["12.08", "12.13"]}, {"id": "formation", "c": "Formation", "st": "Recommandation", "t": "Délais de formation et d'intégration", "k": "L'entente engage l'Employeur à offrir la formation exigée par la loi, sans délai précis. Des membres attendent leur cohorte ou leur équipement sans échéance connue.", "h": "", "r": ["Orientation et équipement de protection remis dans les 9 mois suivant l'embauche.", "Pompier I offert dans les 9 mois suivant la fin de l'année civile d'embauche.", "Opérateur d'autopompe, Pompier II, Officier 1 ou Officier non urbain (ONU) offerts dans les 9 mois suivant l'admissibilité.", "Toute exception demandée au Regroupement par le Directeur.", "Reconnaître l'ONU comme équivalent d'Officier 1, dans les définitions, la hiérarchie et l'annexe D."], "a": ["12.04", "12.10", "4.01"]}, {"id": "discipline", "c": "Mécanismes", "st": "Recommandation", "t": "Discipline et cause juste", "k": "L'entente met déjà le fardeau de la preuve sur l'Employeur (7.05), mais ne définit ni la cause juste ni la gradation des sanctions, et l'article 7.08 permet de retirer un membre du service en cas de « faute grave » sans définir ce terme.", "h": "", "r": ["Cause juste et suffisante pour toute mesure disciplinaire ou rétrogradation.", "Gradation : avis verbal, avis écrit, suspension, congédiement.", "Définition de la faute grave.", "Contestation devant un arbitre (voir le dossier grief)."], "a": ["7.05", "7.08", "6.03"]}, {"id": "anciennete", "c": "Conditions de travail", "st": "Recommandation", "t": "Ancienneté, mise à pied, rappel et embauche", "k": "L'ancienneté est définie, mais peu appliquée : les promotions vont à la « personne possédant le plus de compétences » sans grille connue, et l'entente ne prévoit ni mise à pied ni rappel.", "h": "", "r": ["Affichage interne obligatoire et critère d'ancienneté à compétence suffisante.", "Présence d'un représentant du Regroupement au comité de sélection, avec engagement de confidentialité.", "Procédure de mise à pied et de rappel à l'ancienneté.", "Liste d'ancienneté publiée chaque année (annexe)."], "a": ["16.01", "13.03", "13.01"]}, {"id": "feries", "c": "Conformité", "st": "À corriger", "t": "Jours fériés et 30 septembre", "k": "Les jours fériés figurent dans trois listes qui ne concordent pas (18.01 à 18.03). Le 30 septembre (Journée de la vérité et de la réconciliation) est majoré à l'article 18.01, mais n'est pas traité de la même façon dans l'indemnité et la disponibilité.", "h": "", "r": ["Une seule liste de jours fériés.", "Traiter le 30 septembre à parité avec les autres employés municipaux."], "a": ["18.01", "18.02", "18.03"]}, {"id": "conformite", "c": "Conformité", "st": "À corriger", "t": "Mise à jour et conformité du texte", "k": "Plusieurs défauts de forme subsistent dans le texte signé. Ils sont listés, article par article, dans la section Entente (« Points relevés »).", "h": "", "r": ["Trancher la durée : l'article 2.01 et l'article 24.01 ne concordent pas.", "Table des matières et numérotation à corriger; nom légal du Regroupement au bloc de signature.", "Définitions à compléter : grief, cadre, poste, garde, disponibilité, temps plein, mise à pied, rappel.", "Clause sur le harcèlement psychologique (Loi sur les normes du travail).", "Clauses générales : divisibilité, réouverture, lettres d'entente."], "a": ["24.01", "4.01"], "link": ["#entente", "Points relevés dans l'entente"]}, {"id": "interne", "c": "Gouvernance interne", "st": "À l'AGO", "t": "Règlements du Regroupement", "k": "Le Règlement no 1 doit être mis à jour : le comité de santé et de sécurité n'y figure pas, et deux articles sur les postes à élire ne concordent pas (10.06 et 10.07).", "h": "Les amendements ne peuvent être adoptés qu'à l'assemblée générale, aux deux tiers. Date limite pour soumettre un projet d'amendement : 2026-12-28. Assemblée générale : 2027-01-27.", "r": ["Créer le comité de santé et de sécurité et le mode de désignation de ses représentants.", "Corriger la concordance des articles 10.06 et 10.07.", "Préciser les comités et qui y siège."], "a": [], "link": ["#gouvernance", "Comités"]}], CL={"Non réglé à la signature":"bad","Refusé à ce jour":"bad","Non réglé":"bad","En discussion":"mid","À constituer":"mid","À corriger":"mid"};
+      const esc=t=>t.replace(/[<>]/g,c=>c=='<'?'&lt;':'&gt;');
+      const cats=['Tous',...new Set(E.map(e=>e.c))], f=document.querySelector('#enjeux .ej-f'), L=document.getElementById('ej-list');
+      f.innerHTML=cats.map((c,i)=>'<button class="cal-chip'+(i?'':' on')+'" data-c="'+c+'">'+c+'</button>').join('');
+      L.innerHTML=E.map(e=>'<details class="ej-it" id="ej-'+e.id+'" data-c="'+e.c+'"><summary><div><div class="ej-t">'+esc(e.t)+'</div><div class="ej-c">'+e.c+'</div></div><span class="ej-st '+(CL[e.st]||'')+'">'+e.st+'</span></summary><div class="ej-b"><h6>Constat</h6><p>'+esc(e.k)+'</p>'+(e.h?'<p class="ej-h">'+esc(e.h)+'</p>':'')+'<h6>Ce que nous recommandons</h6><ul>'+e.r.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+((e.a.length||e.link)?'<h6>Références</h6><div class="ej-a">'+e.a.map(a=>'<a href="#entente/'+a+'">Art. '+a+'</a>').join('')+(e.link?'<a href="'+e.link[0]+'">'+e.link[1]+'</a>':'')+'</div>':'')+'</div></details>').join('');
+      const n=k=>E.filter(e=>CL[e.st]===k).length;
+      document.getElementById('ej-sum').innerHTML='<span>'+E.length+' dossiers</span><span>'+n('bad')+' non réglés ou refusés</span><span>'+n('mid')+' en cours ou à corriger</span>';
+      f.addEventListener('click',ev=>{const b=ev.target.closest('button'); if(!b) return; f.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); const c=b.dataset.c; L.querySelectorAll('.ej-it').forEach(d=>d.style.display=(c==='Tous'||d.dataset.c===c)?'':'none');});
+    })();
+    </script>
+  </section>
+
   <section id="gouvernance">
     <h2>Gouvernance</h2>
-    <p>Le mandat des postes du Conseil d'administration et des Personnes dirigeantes est de trois (3) ans ou aussi longtemps que les personnes leur succédant n'ont pas été élues.</p>
     <!-- PRIMER GOUVERNANCE -->
     <style>
       .gv-h { font:600 1.25rem 'Oswald',sans-serif; letter-spacing:.02em; color:var(--primary); margin:1.75rem 0 .4rem; text-transform:uppercase; }
@@ -1136,7 +1184,11 @@
     <p class="gv-lead">Les membres décident en assemblée générale. Le Comité exécutif dirige et recommande. Le Conseil élargi nomme nos représentants et vote les lettres d'entente. Les comités font rapport.</p>
 
     <div class="gv-tabs" role="tablist">
-      <button class="cal-chip on" data-p="gv-p1">Qui fait quoi</button>
+      <button class="cal-chip on" data-p="gv-s1">Notre statut</button>
+      <button class="cal-chip" data-p="gv-s2">Lois et régimes</button>
+      <button class="cal-chip" data-p="gv-s3">Droit de gestion</button>
+      <button class="cal-chip" data-p="gv-s4">Comités</button>
+      <button class="cal-chip" data-p="gv-p1">Qui fait quoi</button>
       <button class="cal-chip" data-p="gv-p2">Comment une décision se prend</button>
       <button class="cal-chip" data-p="gv-p3">Quorums et avis</button>
       <button class="cal-chip" data-p="gv-p4">Modifier nos règlements</button>
@@ -1144,25 +1196,124 @@
       <button class="cal-chip" data-p="gv-p7">Composition des instances</button>
     </div>
 
-    <div class="gv-pane on" id="gv-p1">
+
+
+    <div class="gv-pane on" id="gv-s1">
+      <h3 class="gv-h" style="margin-top:0">Une association syndicale : ce que nous sommes</h3>
+      <p class="gv-lead">Le Regroupement représente collectivement les pompiers à temps partiel de la Ville de Gaspé. Sa force vient de la liberté d'association et de la reconnaissance que lui accorde l'entente de travail.</p>
+      <div class="gv-cards">
+        <div class="gv-card"><h5>Une personne morale sans but lucratif</h5><p>Constituée le 2005-12-09 en vertu de la <b>Loi sur les compagnies, partie III</b> (RLRQ, c. C-38). Siège : 148, boulevard de Gaspé.</p></div>
+        <div class="gv-card"><h5>Une association de salariés</h5><p>Un regroupement de salariés pour l'étude, la sauvegarde et le développement de leurs intérêts (<b>Code du travail</b>, art. 1 a).</p></div>
+        <div class="gv-card"><h5>Protégée par les chartes</h5><p>La liberté d'association est garantie par la <b>Charte canadienne</b> (art. 2 d) et la <b>Charte des droits et libertés de la personne</b> du Québec (art. 3).</p></div>
+        <div class="gv-card"><h5>Représentant exclusif reconnu</h5><p>La Ville de Gaspé reconnaît le Regroupement comme représentant exclusif des membres (<a href="#entente/2.01">entente, art. 2.01</a>). Toute entente individuelle doit être ratifiée par le Regroupement (<a href="#entente/2.03">art. 2.03</a>).</p></div>
+      </div>
+      <h3 class="gv-h">Ce que nous ne sommes pas</h3>
+      <p>Le Regroupement n'est pas une association <b>accréditée</b> au sens du Code du travail (art. 21 et suivants). Sa reconnaissance est <b>conventionnelle</b> : elle repose sur l'entente signée avec la Ville. Sans accréditation, la loi n'impose pas :</p>
+      <ul class="gv-list"><li>le monopole légal de représentation;</li><li>la retenue obligatoire des cotisations sur la paie (formule Rand, art. 47);</li><li>le maintien des conditions de travail pendant une négociation (art. 59);</li><li>l'arbitrage obligatoire des griefs (art. 100).</li></ul>
+      <p>Ces protections doivent donc être prévues <b>par contrat</b>, dans l'entente. C'est l'objet de plusieurs <a href="#enjeux">enjeux en discussion</a>.</p>
+      <h3 class="gv-h">Notre mission</h3>
+      <p>Représenter, défendre et développer les intérêts économiques, sociaux et professionnels des pompiers du Grand Gaspé; veiller à leur sécurité, à l'équité de traitement et à leur voix collective auprès de l'employeur.</p>
+      <div class="gv-cards">
+        <div class="gv-card"><h5>Équilibre</h5><p>Corriger l'asymétrie entre un pompier seul et un employeur municipal.</p></div>
+        <div class="gv-card"><h5>Intégrité</h5><p>Un mécanisme neutre tranche selon le droit, non selon le rapport de force.</p></div>
+        <div class="gv-card"><h5>Équité</h5><p>Les mêmes règles pour tous : ancienneté, cause juste, moins d'arbitraire et de favoritisme.</p></div>
+        <div class="gv-card"><h5>Service public</h5><p>Des règles claires favorisent la rétention, le moral et la sécurité, au bénéfice des citoyens (<a href="#entente/1.01">art. 1.01</a>).</p></div>
+      </div>
+    </div>
+
+    <div class="gv-pane" id="gv-s2">
+      <h3 class="gv-h" style="margin-top:0">Les lois qui nous encadrent</h3>
+      <div class="tb-wrap"><table class="tb"><thead><tr><th style="width:34%">Loi</th><th>Ce qu'elle prévoit pour nous</th></tr></thead><tbody>
+        <tr><td data-l="Loi"><b>Charte canadienne des droits et libertés</b>, art. 2 d)</td><td data-l="Portée">La liberté d'association, qui protège un véritable processus de négociation collective.</td></tr>
+        <tr><td data-l="Loi"><b>Charte des droits et libertés de la personne</b> (RLRQ, c. C-12), art. 3 et 10</td><td data-l="Portée">La liberté d'association et le droit à l'égalité, sans discrimination.</td></tr>
+        <tr><td data-l="Loi"><b>Loi sur les compagnies</b>, partie III (RLRQ, c. C-38)</td><td data-l="Portée">L'existence juridique du Regroupement, ses règlements, ses assemblées et ses administrateurs.</td></tr>
+        <tr><td data-l="Loi"><b>Code du travail</b> (RLRQ, c. C-27)</td><td data-l="Portée">La définition d'une association de salariés (art. 1 a) et le régime d'accréditation, qui ne s'applique pas à nous tant qu'il n'est pas demandé.</td></tr>
+        <tr><td data-l="Loi"><b>Code civil du Québec</b>, art. 6, 7, 1375 et 2085</td><td data-l="Portée">Le contrat de travail, la bonne foi et l'interdiction d'exercer un droit de façon abusive.</td></tr>
+        <tr><td data-l="Loi"><b>Loi sur les normes du travail</b> (RLRQ, c. N-1.1)</td><td data-l="Portée">Les conditions minimales, dont les jours fériés, et la protection contre le harcèlement psychologique.</td></tr>
+        <tr><td data-l="Loi"><b>Loi sur la santé et la sécurité du travail</b> (RLRQ, c. S-2.1), modernisée en 2021</td><td data-l="Portée">Les obligations de prévention, le droit de refus (art. 12) et, depuis le 2025-10-01, le comité de santé et de sécurité obligatoire dans les établissements de 20 travailleurs et plus.</td></tr>
+        <tr><td data-l="Loi"><b>Loi sur les accidents du travail et les maladies professionnelles</b> (RLRQ, c. A-3.001)</td><td data-l="Portée">L'indemnisation des lésions professionnelles.</td></tr>
+        <tr><td data-l="Loi"><b>Loi sur la sécurité incendie</b> (RLRQ, c. S-3.4)</td><td data-l="Portée">Les exigences de formation des pompiers et l'organisation des services de sécurité incendie.</td></tr>
+        <tr><td data-l="Loi"><b>Loi sur les cités et villes</b>, art. 604.6</td><td data-l="Portée">La protection et l'assistance juridique des employés municipaux poursuivis (<a href="#entente/11.01">entente, art. 11.01</a>).</td></tr>
+        <tr><td data-l="Loi"><b>Code de procédure civile</b>, art. 620 et suivants</td><td data-l="Portée">L'arbitrage conventionnel : des parties peuvent convenir qu'un arbitre tranche leurs différends de façon finale et exécutoire.</td></tr>
+      </tbody></table></div>
+      <h3 class="gv-h">Trois régimes : où nous situons-nous?</h3>
+      <div class="tb-wrap"><table class="tb gv-cmp"><thead><tr><th>Aspect</th><th>Sans représentation</th><th class="us">Association syndicale (nous)</th><th>Syndicat accrédité</th></tr></thead><tbody>
+        <tr><td data-l="Aspect"><b>Fondement</b></td><td data-l="Sans représentation">Lois du travail, chartes, Code civil</td><td data-l="Nous" class="us">En plus : liberté d'association et reconnaissance de l'employeur</td><td data-l="Accrédité">En plus : accréditation par le Tribunal administratif du travail</td></tr>
+        <tr><td data-l="Aspect"><b>Représentation</b></td><td data-l="Sans représentation">Contrat individuel</td><td data-l="Nous" class="us">Exclusive, par entente (art. 2.01)</td><td data-l="Accrédité">Monopole légal</td></tr>
+        <tr><td data-l="Aspect"><b>Négociation</b></td><td data-l="Sans représentation">Aucune obligation</td><td data-l="Nous" class="us">Entente si l'employeur y consent</td><td data-l="Accrédité">Obligation de négocier de bonne foi</td></tr>
+        <tr><td data-l="Aspect"><b>Cotisations</b></td><td data-l="Sans représentation">—</td><td data-l="Nous" class="us">Volontaires</td><td data-l="Accrédité">Retenues sur la paie (formule Rand)</td></tr>
+        <tr><td data-l="Aspect"><b>Recours</b></td><td data-l="Sans représentation">Plaintes individuelles et tribunaux</td><td data-l="Nous" class="us">Arbitrage seulement s'il est prévu à l'entente</td><td data-l="Accrédité">Arbitrage de griefs obligatoire</td></tr>
+        <tr><td data-l="Aspect"><b>Différend à la table</b></td><td data-l="Sans représentation">—</td><td data-l="Nous" class="us">Aucun mécanisme prévu</td><td data-l="Accrédité">Pompiers municipaux : arbitrage, sans grève</td></tr>
+        <tr><td data-l="Aspect"><b>Conditions pendant une négociation</b></td><td data-l="Sans représentation">—</td><td data-l="Nous" class="us">Non garanties</td><td data-l="Accrédité">Maintenues</td></tr>
+      </tbody></table></div>
+      <h3 class="gv-h">Ce que disent les tribunaux</h3>
+      <ul class="gv-list">
+        <li><b>Health Services and Support c. Colombie-Britannique</b>, 2007 CSC 27 : la Constitution protège un véritable processus de négociation collective; l'employeur ne peut ignorer la voix collective.</li>
+        <li><b>Association de la police montée de l'Ontario c. Canada</b>, 2015 CSC 1 : le droit à une association indépendante, choisie par les travailleurs.</li>
+        <li><b>Saskatchewan Federation of Labour c. Saskatchewan</b>, 2015 CSC 4 : le droit de grève est protégé; chez les pompiers municipaux, il est remplacé par l'arbitrage.</li>
+      </ul>
+      <p class="gv-src">Information générale, à des fins de compréhension. Elle ne constitue pas un avis juridique.</p>
+    </div>
+
+    <div class="gv-pane" id="gv-s3">
+      <h3 class="gv-h" style="margin-top:0">Le droit de gestion : le nommer, puis le borner</h3>
+      <div class="gv-cards">
+        <div class="gv-card"><h5>Ce que c'est</h5><p>Le pouvoir de l'employeur de diriger et d'organiser le service et le personnel, dans tout ce que la loi et l'entente ne limitent pas. Il découle du lien de subordination du contrat de travail (C.c.Q., art. 2085).</p></div>
+        <div class="gv-card"><h5>Ce que dit l'entente</h5><p>L'<a href="#entente/2.02">article 2.02</a> reconnaît à l'Employeur l'administration de ses affaires « de façon compatible avec les dispositions de la présente entente », et précise que « la sélection, la gestion et l'évaluation du personnel relèvent strictement de la juridiction de l'Employeur ». Aucun critère ni recours n'encadre cette juridiction.</p></div>
+        <div class="gv-card"><h5>Ce qui l'encadre déjà</h5><p>La bonne foi (C.c.Q., art. 1375), l'interdiction de l'abus de droit (art. 6 et 7), les lois d'ordre public (normes du travail, santé et sécurité), les chartes et l'entente elle-même.</p></div>
+      </div>
+      <h3 class="gv-h">Où il doit être borné</h3>
+      <p>Il ne s'agit pas de retirer le droit de gestion, mais d'inscrire dans l'entente la norme que le droit impose déjà : un exercice <b>raisonnable, de bonne foi, non arbitraire, motivé par écrit et contestable</b>.</p>
+      <div class="tb-wrap"><table class="tb"><thead><tr><th style="width:26%">Domaine</th><th>Limite recommandée</th><th style="width:16%">Entente</th></tr></thead><tbody>
+        <tr><td data-l="Domaine"><b>Discipline</b></td><td data-l="Limite">Le fardeau de la preuve incombe déjà à l'Employeur (7.05). À ajouter : cause juste et suffisante, gradation des sanctions et contestation devant un arbitre, puisque la « procédure régulière de litige » de l'article 7.03 n'est définie nulle part.</td><td data-l="Entente"><a href="#entente/7.01">7.01 à 7.08</a></td></tr>
+        <tr><td data-l="Domaine"><b>Rétrogradation et période d'essai</b></td><td data-l="Limite">Aujourd'hui, un officier est rétrogradé s'il n'obtient pas une « évaluation positive de l'employeur » pendant l'essai, sans critère écrit. Recommandé : critères connus d'avance, décision écrite et contestable.</td><td data-l="Entente"><a href="#entente/6.03">6.03</a></td></tr>
+        <tr><td data-l="Domaine"><b>Contenu des postes</b></td><td data-l="Limite">Descriptions de fonctions annexées à l'entente; aucune modification sans avis ni possibilité de contester.</td><td data-l="Entente"><a href="#entente/4.01">4.01 F et G</a></td></tr>
+        <tr><td data-l="Domaine"><b>Délégation d'autorité</b></td><td data-l="Limite">Seuls les cadres imposent une mesure disciplinaire; l'intérim dans un rôle supérieur est payé au taux correspondant.</td><td data-l="Entente">—</td></tr>
+        <tr><td data-l="Domaine"><b>Promotions et affichage</b></td><td data-l="Limite">Affichage interne obligatoire, ancienneté à compétence suffisante, présence du Regroupement au comité de sélection.</td><td data-l="Entente"><a href="#entente/13.01">13.01 à 13.03</a></td></tr>
+        <tr><td data-l="Domaine"><b>Attribution de la garde et des heures</b></td><td data-l="Limite">Une règle écrite, horodatée et vérifiable plutôt qu'un choix discrétionnaire.</td><td data-l="Entente"><a href="#entente/19.04">19.04 et 19.05</a></td></tr>
+        <tr><td data-l="Domaine"><b>Calendriers</b></td><td data-l="Limite">L'entente fixe les heures d'entraînement, mais pas le calendrier. Recommandé : calendrier annuel publié au moins un an à l'avance; changements permis seulement dans des circonstances prévues.</td><td data-l="Entente"><a href="#entente/12.08">12.08</a></td></tr>
+        <tr><td data-l="Domaine"><b>Restructuration</b></td><td data-l="Limite">L'article 15.02 protège les emplois « autant que possible ». Recommandé : droits acquis protégés (salaire maintenu, aucune perte de statut imposée), décisions documentées et ratifiées.</td><td data-l="Entente"><a href="#entente/15.02">15.02</a></td></tr>
+        <tr><td data-l="Domaine"><b>Ententes individuelles</b></td><td data-l="Limite">Toute entente avec un membre passe par le Regroupement, qui la ratifie.</td><td data-l="Entente"><a href="#entente/2.03">2.03</a></td></tr>
+      </tbody></table></div>
+      <p>Le tout repose sur un mécanisme pour trancher les désaccords : une procédure de grief et un arbitrage final. Sans lui, les autres limites demeurent difficiles à faire respecter. Voir les <a href="#enjeux">enjeux en discussion</a>.</p>
+    </div>
+
+    <div class="gv-pane" id="gv-s4">
+      <h3 class="gv-h" style="margin-top:0">Les comités : qui siège où</h3>
+      <div class="gv-cards">
+        <div class="gv-card"><h5>Comités internes</h5><p>Négociation, négociation centrale et protection des renseignements personnels (Loi 25).</p></div>
+        <div class="gv-card"><h5>Comité de relations professionnelles</h5><p>Paritaire, trois représentants de chaque partie : échanges, questions d'intérêt commun et règlement des litiges (<a href="#entente/21.01">art. 21</a>).</p></div>
+        <div class="gv-card"><h5>Comité de santé et de sécurité</h5><p>Paritaire et obligatoire selon la loi depuis le 2025-10-01 pour les établissements de 20 travailleurs et plus. <b>À constituer</b> : c'est un mécanisme distinct du comité de relations professionnelles.</p></div>
+      </div>
+      <div class="tb-wrap" style="margin-top:1.2rem"><table class="tb"><thead><tr><th>Rôle</th><th>Négociation</th><th>Négociation centrale</th><th>Relations professionnelles</th><th>Santé et sécurité</th></tr></thead><tbody>
+        <tr><td data-l="Rôle"><b>Président</b></td><td data-l="Négociation">De droit</td><td data-l="Négo. centrale">De droit</td><td data-l="Relations">De droit</td><td data-l="SST">De droit</td></tr>
+        <tr><td data-l="Rôle"><b>Secrétaire</b></td><td data-l="Négociation">De droit</td><td data-l="Négo. centrale">De droit</td><td data-l="Relations">Éligible</td><td data-l="SST">Éligible</td></tr>
+        <tr><td data-l="Rôle"><b>Trésorier</b></td><td data-l="Négociation">Éligible</td><td data-l="Négo. centrale">Éligible</td><td data-l="Relations">Éligible</td><td data-l="SST">Éligible</td></tr>
+        <tr><td data-l="Rôle"><b>Délégué de secteur</b></td><td data-l="Négociation">Éligible</td><td data-l="Négo. centrale">De droit</td><td data-l="Relations">Éligible</td><td data-l="SST">Éligible</td></tr>
+        <tr><td data-l="Rôle"><b>Membre</b></td><td data-l="Négociation">Éligible</td><td data-l="Négo. centrale">Éligible</td><td data-l="Relations">Éligible</td><td data-l="SST">Éligible</td></tr>
+      </tbody></table></div>
+      <p class="gv-src">« De droit » : siège en raison de sa fonction. « Éligible » : peut y siéger sur désignation ou élection. Cadre proposé, à confirmer dans nos règlements et en assemblée.</p>
+    </div>
+
+    <div class="gv-pane" id="gv-p1">
       <div class="gv-org">
-        <div class="gv-tier"><div class="gv-node top" data-n="ag"><div class="ic">👥</div><b>Assemblée générale des membres</b><span>L'instance suprême : tous les membres en règle</span></div></div>
+        <div class="gv-tier"><div class="gv-node top" data-n="ag"><b>Assemblée générale des membres</b><span>L'instance suprême : tous les membres en règle</span></div></div>
         <div class="gv-arrow">▼</div>
         <div class="gv-tier">
-          <div class="gv-node" data-n="cmex"><div class="ic">🧭</div><b>Comité exécutif (CMEX)</b><div class="gv-num">3</div><span>personnes dirigeantes : présidence, trésorerie, secrétariat correspondant</span><div class="gv-seats"><i class="dir"></i><i class="dir"></i><i class="dir"></i></div></div>
-          <div class="gv-node" data-n="cmel"><div class="ic">🤝</div><b>Conseil élargi (CMEL)</b><div class="gv-num">9</div><span>sièges : 3 dirigeants + 6 délégués de secteur (3 Nord, 3 Sud)</span><div class="gv-seats"><i class="dir"></i><i class="dir"></i><i class="dir"></i><em></em><i class="n"></i><i class="n"></i><i class="n"></i><em></em><i class="s"></i><i class="s"></i><i class="s"></i></div></div>
+          <div class="gv-node" data-n="cmex"><b>Comité exécutif (CMEX)</b><div class="gv-num">3</div><span>personnes dirigeantes : présidence, trésorerie, secrétariat correspondant</span><div class="gv-seats"><i class="dir"></i><i class="dir"></i><i class="dir"></i></div></div>
+          <div class="gv-node" data-n="cmel"><b>Conseil élargi (CMEL)</b><div class="gv-num">9</div><span>sièges : 3 dirigeants + 6 délégués de secteur (3 Nord, 3 Sud)</span><div class="gv-seats"><i class="dir"></i><i class="dir"></i><i class="dir"></i><em></em><i class="n"></i><i class="n"></i><i class="n"></i><em></em><i class="s"></i><i class="s"></i><i class="s"></i></div></div>
         </div>
         <div class="gv-arrow">▼</div>
         <div class="gv-tier">
-          <div class="gv-node" data-n="sect"><div class="ic">📍</div><b>Assemblées de secteur</b><div class="gv-num">2</div><span>secteurs, Nord et Sud · chacun élit 3 délégués</span></div>
-          <div class="gv-node" data-n="nego"><div class="ic">📝</div><b>Comité de négociation</b><div class="gv-num">3 à 5</div><span>membres, dont au moins 1 dirigeant</span></div>
-          <div class="gv-node" data-n="gt"><div class="ic">🛠️</div><b>Comités et groupes de travail</b><div class="gv-num">4</div><span>groupes de travail proposés à l'AGO (GT1 à GT4)</span></div>
+          <div class="gv-node" data-n="sect"><b>Assemblées de secteur</b><div class="gv-num">2</div><span>secteurs, Nord et Sud · chacun élit 3 délégués</span></div>
+          <div class="gv-node" data-n="nego"><b>Comité de négociation</b><div class="gv-num">3 à 5</div><span>membres, dont au moins 1 dirigeant</span></div>
+          <div class="gv-node" data-n="gt"><b>Comités et groupes de travail</b><div class="gv-num">4</div><span>groupes de travail proposés à l'AGO (GT1 à GT4)</span></div>
         </div>
         <div class="gv-legend"><span><i class="dir"></i> Personne dirigeante</span><span><i class="n"></i> Délégué Nord</span><span><i class="s"></i> Délégué Sud</span></div>
         <div class="gv-sep">Avec la partie patronale</div>
         <div class="gv-tier">
-          <div class="gv-node ext" data-n="crp"><div class="ic">💬</div><b>Comité de relations professionnelles</b><span>Affaires courantes (art. 21 de l'entente)</span></div>
-          <div class="gv-node ext" data-n="sst"><div class="ic">🦺</div><b>Comité de santé et sécurité</b><div class="gv-num">2</div><span>représentants SST, 1 par secteur · paritaire</span></div>
+          <div class="gv-node ext" data-n="crp"><b>Comité de relations professionnelles</b><span>Affaires courantes (art. 21 de l'entente)</span></div>
+          <div class="gv-node ext" data-n="sst"><b>Comité de santé et sécurité</b><div class="gv-num">2</div><span>représentants SST, 1 par secteur · paritaire</span></div>
         </div>
       </div>
       <div class="gv-detail" id="gv-detail"></div>
@@ -1181,12 +1332,12 @@
 
     <div class="gv-pane" id="gv-p3">
       <div class="gv-cards">
-        <div class="gv-card"><div class="ic">👥</div><h5>Assemblée générale ordinaire</h5><div class="gv-meter"><i style="width:10%"></i></div><p><b>Quorum 10 %</b> des membres · avis de <b>10 jours</b> avec l'ordre du jour et le procès-verbal (art. 7.02, 7.04).</p></div>
-        <div class="gv-card"><div class="ic">⚡</div><h5>Assemblée générale spéciale</h5><div class="gv-meter"><i style="width:10%"></i></div><p><b>Quorum 10 %</b> · avis de <b>24 heures</b> · seuls les sujets à l'ordre du jour (art. 7.03).</p></div>
-        <div class="gv-card"><div class="ic">🧭</div><h5>Comité exécutif</h5><div class="gv-meter"><i style="width:67%"></i></div><p><b>Quorum 2 sur 3</b> · au moins une réunion tous les 4 mois (art. 8.03, 8.05).</p></div>
-        <div class="gv-card"><div class="ic">🤝</div><h5>Conseil élargi</h5><div class="gv-meter"><i style="width:35%"></i></div><p><b>Quorum 35 %</b> des sièges, vérifié avant chaque vote (art. 12.02).</p></div>
-        <div class="gv-card"><div class="ic">📍</div><h5>Assemblée de secteur</h5><div class="gv-meter"><i style="width:10%"></i></div><p><b>Quorum 10 %</b> du secteur · avis de <b>24 heures</b>.</p></div>
-        <div class="gv-card"><div class="ic">✍️</div><h5>Amendement aux statuts</h5><div class="gv-meter"><i style="width:67%"></i></div><p>Adopté aux <b>deux tiers</b> des voix en assemblée générale ordinaire (art. 23).</p></div>
+        <div class="gv-card"><h5>Assemblée générale ordinaire</h5><div class="gv-meter"><i style="width:10%"></i></div><p><b>Quorum 10 %</b> des membres · avis de <b>10 jours</b> avec l'ordre du jour et le procès-verbal (art. 7.02, 7.04).</p></div>
+        <div class="gv-card"><h5>Assemblée générale spéciale</h5><div class="gv-meter"><i style="width:10%"></i></div><p><b>Quorum 10 %</b> · avis de <b>24 heures</b> · seuls les sujets à l'ordre du jour (art. 7.03).</p></div>
+        <div class="gv-card"><h5>Comité exécutif</h5><div class="gv-meter"><i style="width:67%"></i></div><p><b>Quorum 2 sur 3</b> · au moins une réunion tous les 4 mois (art. 8.03, 8.05).</p></div>
+        <div class="gv-card"><h5>Conseil élargi</h5><div class="gv-meter"><i style="width:35%"></i></div><p><b>Quorum 35 %</b> des sièges, vérifié avant chaque vote (art. 12.02).</p></div>
+        <div class="gv-card"><h5>Assemblée de secteur</h5><div class="gv-meter"><i style="width:10%"></i></div><p><b>Quorum 10 %</b> du secteur · avis de <b>24 heures</b>.</p></div>
+        <div class="gv-card"><h5>Amendement aux statuts</h5><div class="gv-meter"><i style="width:67%"></i></div><p>Adopté aux <b>deux tiers</b> des voix en assemblée générale ordinaire (art. 23).</p></div>
       </div>
     </div>
 
@@ -1235,7 +1386,7 @@
       document.querySelectorAll('.gv-tabs .cal-chip').forEach(b => b.onclick = () => {
         document.querySelectorAll('.gv-tabs .cal-chip').forEach(x=>x.classList.remove('on')); b.classList.add('on');
         document.querySelectorAll('.gv-pane').forEach(p=>p.classList.toggle('on', p.id===b.dataset.p));
-        const src=document.querySelector('#gouvernance > .gv-src'); if(src) src.style.display = /gv-p7/.test(b.dataset.p) ? 'none' : '';
+        const src=document.querySelector('#gouvernance > .gv-src'); if(src) src.style.display = !/gv-p[1-5]/.test(b.dataset.p) ? 'none' : '';
         const f=b.closest('.sec-filters'), t=document.querySelector('#gouvernance .sec-tog');
         if(t){ t.firstChild.textContent='Rubrique : '+b.textContent+' '; }
         if(f && innerWidth<=860 && f.classList.contains('open')) t.click();
@@ -1246,6 +1397,7 @@
 
 
     <div class="gv-pane" id="gv-p7">
+      <p>Le mandat des postes du Conseil d'administration et des Personnes dirigeantes est de trois (3) ans ou aussi longtemps que les personnes leur succédant n'ont pas été élues.</p>
 
     <h3 class="gv-h" style="margin-top:0">Personnes dirigeantes depuis l'AGA du 2026-03-02</h3>
       <ul class="governance-list">
@@ -1389,7 +1541,7 @@ function toggleCollapsible(el) {
 </script>
 <script>
 (function(){
-  const M={ nouvelles:['.tb-bar'], calendrier:['.cv-top','#cv-groups'], documents:['.tb-bar','#dx-adv','#dx-count'], entente:['.en-bar'], gouvernance:['.gv-tabs'], ressources:['.tb-bar'], contact:[] };
+  const M={ nouvelles:['.tb-bar'], calendrier:['.cv-top','#cv-groups'], documents:['.tb-bar','#dx-adv','#dx-count'], entente:['.en-bar'], enjeux:['.ej-bar'], gouvernance:['.gv-tabs'], ressources:['.tb-bar'], contact:[] };
   Object.keys(M).forEach(id=>{
     const sec=document.getElementById(id); if(!sec) return; const h2=sec.querySelector(':scope > h2'); if(!h2) return;
     const head=document.createElement('div'); head.className='sec-head';
@@ -1399,7 +1551,7 @@ function toggleCollapsible(el) {
       const f=document.createElement('div'); f.className='sec-filters'; parts.forEach(x=>f.appendChild(x)); head.appendChild(f);
       const b=document.createElement('button'); b.type='button'; b.className='sec-tog'; b.setAttribute('aria-expanded','false');
       const lbl = id==='gouvernance' ? '' : 'Rechercher et filtrer';
-      b.innerHTML=(id==='gouvernance'?'Rubrique : Qui fait quoi ':'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> ')+lbl+' <span>▾</span>';
+      b.innerHTML=(id==='gouvernance'?'Rubrique : Notre statut ':'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> ')+lbl+' <span>▾</span>';
       b.onclick=()=>{ const o=f.classList.toggle('open'); b.classList.toggle('on',o); b.setAttribute('aria-expanded',o); b.querySelector('span').textContent=o?'▴':'▾'; };
       top.appendChild(b);
     }
