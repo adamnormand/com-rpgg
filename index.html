@@ -578,6 +578,8 @@
     body.home .sn-foot { color:var(--text-light) !important; border-top-color:var(--border) !important; }
     .sidenav, .sidenav a, header { transition:background-color .25s, color .25s; }
     @media (max-width: 860px) { body.home .sidenav a:not(.sn-logo):not(.on) { background:#F1F2F4; } }
+    .pf-box { max-width:760px; margin-top:2.5rem; padding-top:1.5rem; border-top:1px solid var(--border); }
+    .pf-box .pf-item { margin:.9rem 0; }
 </style>
 </head>
 <body>
@@ -613,34 +615,6 @@
   </div>
 </div>
 
-  <!-- COMMUNICATIONS : onglet latéral -->
-  <button id="pf-tab" class="pf-tab" aria-controls="pf-panel">✉ Vos communications</button>
-  <aside id="pf-panel" class="pf-panel" aria-hidden="true">
-    <div class="pf-head"><h3>Gérez vos préférences de communications</h3><button class="lb-close" id="pf-x" aria-label="Fermer">×</button></div>
-    <p class="pf-intro">Conformément à la Loi 25, le Regroupement applique sa <a href="https://drive.google.com/file/d/18nCqRHV950AqdvfBaNx6nZR51FuYxBE5/view?usp=drivesdk" target="_blank" rel="noopener">Politique de confidentialité et de protection des renseignements personnels</a>, qui régit aussi nos communications avec les membres.</p>
-    <div class="pf-item"><span class="pf-ic">?</span><div><b>Courrier indésirable</b><p>Vérifiez aussi votre dossier de courrier indésirable, et marquez nos messages comme légitimes.</p></div></div>
-    <div class="pf-item"><span class="pf-ic">✓</span><div><b>Abonnement</b><p>Écrivez-nous pour ajouter ou remplacer l'adresse courriel à votre dossier.</p></div></div>
-    <div class="pf-item"><span class="pf-ic">■</span><div><b>Désabonnement</b><p>Faites-nous part clairement, par courriel ou téléphone, de votre souhait de ne plus recevoir nos communications.</p></div></div>
-    <a class="btn dark" href="#contact" id="pf-contact">Contactez-nous</a>
-  </aside>
-  <div id="pf-toast" class="pf-toast" role="status">
-    <span>✉ Recevez-vous bien nos courriels ? Gérez vos préférences de communications.</span>
-    <button class="btn dark" id="pf-open">Voir</button><button class="lb-close" id="pf-dismiss" aria-label="Ne plus afficher">×</button>
-  </div>
-  <script>
-  (function(){
-    const P=document.getElementById('pf-panel'), T=document.getElementById('pf-toast'), K='rpgg-pf-vu';
-    const open=()=>{ P.classList.add('open'); P.setAttribute('aria-hidden','false'); hide(); };
-    const close=()=>{ P.classList.remove('open'); P.setAttribute('aria-hidden','true'); };
-    const hide=()=>{ T.classList.remove('show'); try{ localStorage.setItem(K,'1'); }catch(e){} };
-    document.getElementById('pf-tab').onclick=open; document.getElementById('pf-open').onclick=open;
-    document.getElementById('pf-x').onclick=close; document.getElementById('pf-contact').onclick=close;
-    document.getElementById('pf-dismiss').onclick=hide;
-    document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
-    let seen=false; try{ seen=!!localStorage.getItem(K); }catch(e){}
-    if(!seen) setTimeout(()=>T.classList.add('show'),1200);
-  })();
-  </script>
 
   <!-- NOUVELLES -->
   <section id="nouvelles">
@@ -1219,6 +1193,14 @@
         <div class="icon">📞</div>
         <a href="tel:+15142223064">+1 514-222-3064</a>
       </div>
+    </div>
+
+    <div class="pf-box">
+      <h3 class="gv-h">Vos préférences de communications</h3>
+      <p class="pf-intro">Conformément à la Loi 25, le Regroupement applique sa <a href="https://drive.google.com/file/d/18nCqRHV950AqdvfBaNx6nZR51FuYxBE5/view?usp=drivesdk" target="_blank" rel="noopener">Politique de confidentialité et de protection des renseignements personnels</a>, qui régit aussi nos communications avec les membres.</p>
+      <div class="pf-item"><span class="pf-ic">?</span><div><b>Courrier indésirable</b><p>Vérifiez aussi votre dossier de courrier indésirable, et marquez nos messages comme légitimes.</p></div></div>
+      <div class="pf-item"><span class="pf-ic">✓</span><div><b>Abonnement</b><p>Écrivez-nous pour ajouter ou remplacer l'adresse courriel à votre dossier.</p></div></div>
+      <div class="pf-item"><span class="pf-ic">■</span><div><b>Désabonnement</b><p>Faites-nous part clairement, par courriel ou téléphone, de votre souhait de ne plus recevoir nos communications.</p></div></div>
     </div>
   </section>
 
