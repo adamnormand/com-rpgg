@@ -411,6 +411,35 @@
       .logo img { height: 40px; }
     }
 
+
+    /* MENU LATÉRAL ET SECTIONS UNE À LA FOIS */
+    .header-inner { max-width:1280px !important; }
+    .hero { padding:3rem 2rem !important; } .hero h1 { font-size:2.3rem !important; }
+    .container.app { max-width:1280px; display:grid; grid-template-columns:220px minmax(0,1fr); gap:2rem; align-items:start; }
+    .container.app > section { grid-column:2; margin-bottom:0; display:none; }
+    .container.app > section.on { display:block; animation:lbIn .2s ease-out; }
+    .sidenav { grid-column:1; grid-row:1 / span 20; position:sticky; top:6.5rem; display:flex; flex-direction:column; gap:.3rem; background:var(--white); border:1px solid var(--border); border-radius:14px; padding:.6rem; box-shadow:var(--shadow); }
+    .sidenav a { margin-left:0; display:flex; align-items:center; gap:.7rem; padding:.7rem .9rem; border-radius:10px; color:var(--primary); text-decoration:none; font:600 .88rem 'Inter',sans-serif; text-transform:uppercase; letter-spacing:.03em; border-left:4px solid transparent; transition:background .15s; }
+    .sidenav a span { font-size:1.05rem; width:1.4rem; text-align:center; }
+    .sidenav a:hover { background:var(--bg); }
+    .sidenav a.on { background:var(--primary); color:#fff; border-left-color:var(--accent); }
+    @media (max-width: 860px) {
+      .container.app { display:block; padding:0 0 1.5rem; }
+      .sidenav { position:sticky; top:var(--hh,64px); z-index:90; flex-direction:row; overflow-x:auto; gap:.35rem; border-radius:0; border-width:0 0 1px; padding:.5rem .75rem; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+      .sidenav::-webkit-scrollbar { display:none; }
+      .sidenav a { flex:0 0 auto; padding:.5rem .8rem; font-size:.76rem; border-left:0; border-radius:999px; background:var(--bg); gap:.4rem; }
+      .sidenav a span { width:auto; font-size:.95rem; }
+      .container.app > section { margin:1rem .75rem 0; padding:1.25rem 1rem; border-radius:12px; }
+      .hero { padding:1.6rem 1.25rem !important; } .hero h1 { font-size:1.35rem !important; } .hero p { font-size:.92rem; line-height:1.6; }
+      header { padding:.6rem 0; } .header-inner { padding:0 1rem; }
+      section h2 { font-size:1.5rem; }
+      .tb-bar select, .tb-bar input { flex:1 1 45%; min-width:0; }
+      .lb { padding:0; align-items:stretch; } .lb-box { border-radius:0; max-height:100vh; height:100%; }
+      .lb-head { padding:.8rem 1rem; flex-wrap:wrap; } .lb-body { padding:1rem; }
+      #dlb .lb-head h3 { flex:1 1 100%; font-size:1rem; } #dlb-pop { margin-left:0 !important; }
+      .lb-frame, #dlb-frame { height:calc(100vh - 11rem) !important; }
+      .hero p { display:none; } .hero h1 { margin:0; }
+    }
     /* tables, filtres, onglet communications */
     .tb-bar { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-bottom:.8rem; }
     .tb-bar input[type=search] { flex:1 1 240px; }
@@ -454,6 +483,7 @@
     }
     .pf-tab { position:fixed; right:0; top:50%; transform:translateY(-50%) rotate(180deg); writing-mode:vertical-rl; z-index:900; background:var(--primary); color:#fff; border:none; border-radius:0 10px 10px 0; padding:1rem .55rem; font:600 .8rem 'Inter',sans-serif; letter-spacing:.04em; cursor:pointer; box-shadow:var(--shadow-lg); }
     .pf-tab:hover { background:var(--accent); }
+    @media (max-width:860px){.pf-tab { writing-mode:horizontal-tb; transform:none; top:auto; bottom:1rem; right:1rem; border-radius:999px; padding:.65rem 1rem; box-shadow:0 6px 16px rgba(0,0,0,.3); font-size:.78rem; } }
     .pf-panel { position:fixed; top:0; right:0; height:100%; width:min(380px,92vw); background:var(--white); z-index:1001; box-shadow:-10px 0 30px rgba(0,0,0,.18); transform:translateX(105%); transition:transform .25s ease; padding:1.25rem 1.4rem; overflow:auto; }
     .pf-panel.open { transform:none; }
     .pf-head { display:flex; align-items:flex-start; gap:.75rem; } .pf-head h3 { margin:0; font:600 1.1rem 'Oswald',sans-serif; color:var(--primary); }
@@ -473,14 +503,6 @@
     <div class="logo">
       <img src="images/rpgg_logo_long.png" alt="Regroupement des pompiers volontaires du Grand Gaspé">
     </div>
-    <button class="mobile-toggle" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
-    <nav>
-      <a href="#nouvelles">Nouvelles</a>
-      <a href="#calendrier">Calendrier</a>
-      <a href="#documents">Documents</a>
-      <a href="#gouvernance">Gouvernance</a>
-      <a href="#contact">Contact</a>
-    </nav>
   </div>
 </header>
 
@@ -492,7 +514,16 @@
   </div>
 </div>
 
-<div class="container">
+<div class="container app">
+
+  <nav class="sidenav" aria-label="Menu principal">
+    <a href="#nouvelles" data-s="nouvelles"><span>📰</span>Nouvelles</a>
+    <a href="#calendrier" data-s="calendrier"><span>📅</span>Calendrier</a>
+    <a href="#documents" data-s="documents"><span>📄</span>Documents</a>
+    <a href="#gouvernance" data-s="gouvernance"><span>🏛️</span>Gouvernance</a>
+    <a href="#ressources" data-s="ressources"><span>🧰</span>Ressources</a>
+    <a href="#contact" data-s="contact"><span>✉️</span>Contact</a>
+  </nav>
 
   <!-- COMMUNICATIONS : onglet latéral -->
   <button id="pf-tab" class="pf-tab" aria-controls="pf-panel">✉ Vos communications</button>
@@ -1119,6 +1150,22 @@ function toggleCollapsible(el) {
     const t=(a.querySelector('h4')||a).textContent.trim(); rpggDoc(a.href,t); });
   dlb.querySelector('.lb-close').onclick=close; dlb.onclick=e=>{ if(e.target===dlb) close(); };
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&dlb.classList.contains('open')) close(); });
+})();
+</script>
+<script>
+(function(){
+  const secs=[...document.querySelectorAll('.container.app > section')], links=[...document.querySelectorAll('.sidenav a')];
+  const ids=secs.map(x=>x.id), hdr=document.querySelector('header');
+  const setH=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeight+'px'); setH(); addEventListener('resize',setH);
+  function show(id, scroll){
+    if(!ids.includes(id)) id='nouvelles';
+    secs.forEach(x=>x.classList.toggle('on',x.id===id));
+    links.forEach(a=>{ const on=a.dataset.s===id; a.classList.toggle('on',on); if(on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); if(on&&innerWidth<=860) a.scrollIntoView({inline:'center',block:'nearest'}); });
+    window.dispatchEvent(new Event('resize'));
+    if(scroll){ const top=document.querySelector('.container.app').getBoundingClientRect().top+scrollY-hdr.offsetHeight-(innerWidth<=860?0:16); if(scrollY>top) scrollTo({top,behavior:'smooth'}); }
+  }
+  addEventListener('hashchange',()=>show(location.hash.slice(1),true));
+  show(location.hash.slice(1),false);
 })();
 </script>
 </body>
