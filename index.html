@@ -681,6 +681,10 @@
       .mnav-veil { position:fixed; inset:var(--hh,64px) 0 0 0; background:rgba(0,0,0,.35); z-index:250; display:none; }
       body.mnav-open .mnav-veil { display:block; }
       body.mnav-open { overflow:hidden; }
+      .sidenav, body.home .sidenav { background:#fff !important; border-color:#fff !important; }
+      .sidenav a:not(.sn-logo), body.home .sidenav a:not(.sn-logo):not(.on) { background:#F1F2F4 !important; color:#111 !important; }
+      .sidenav a:not(.sn-logo):hover { background:#E4E6EA !important; color:#111 !important; }
+      .sidenav a.on, body.home .sidenav a.on { background:#111 !important; color:#fff !important; }
     }
 </style>
 </head>
