@@ -549,7 +549,21 @@
     .pf-toast { position:fixed; left:50%; bottom:1.2rem; transform:translate(-50%,150%); z-index:950; display:flex; align-items:center; gap:.7rem; background:var(--white); border:1px solid var(--border); border-radius:999px; padding:.5rem .6rem .5rem 1.1rem; box-shadow:var(--shadow-lg); font-size:.88rem; transition:transform .3s ease; max-width:94vw; }
     .pf-toast.show { transform:translate(-50%,0); }
     @media (max-width:600px) { .pf-toast { left:.75rem; right:.75rem; max-width:none; transform:translateY(160%); border-radius:16px; } .pf-toast.show { transform:none; } .pf-toast span { flex:1; } }
-  </style>
+  
+    /* CONTENU PLEINE LARGEUR */
+    .container.app { max-width:none !important; padding:0 !important; }
+    .container.app > section { margin:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; min-height:100vh; padding:0 3rem 3rem !important; background:var(--white); }
+    .sec-head { margin:0 -3rem 1.75rem !important; padding:1.75rem 3rem 1.1rem !important; background:#EEF0F3 !important; border-radius:0 !important; border-bottom:1px solid #DCE0E6 !important; }
+    .sec-head h2 { margin-bottom:1rem; }
+    .sec-head .tb-bar input, .sec-head .tb-bar select, .sec-head input, .sec-head select { background:#fff; }
+    .sec-head .cal-chip:not(.on), .sec-head .tb-chips button:not(.on) { background:#fff; }
+    .hero { min-height:100vh !important; border-radius:0 !important; margin:0 !important; }
+    @media (max-width: 860px) {
+      .container.app > section { min-height:calc(100vh - var(--hh,64px) - 3.2rem); padding:0 1rem 1.5rem !important; }
+      .sec-head { margin:0 -1rem 1.25rem !important; padding:1.1rem 1rem .9rem !important; }
+      .hero { min-height:calc(100vh - var(--hh,64px) - 3.2rem) !important; }
+    }
+</style>
 </head>
 <body>
 
