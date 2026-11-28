@@ -747,7 +747,7 @@
   <!-- DOCUMENTS -->
   <section id="documents">
     <h2>Documents du Regroupement</h2>
-    <p class="sec-lead">Les textes de référence : règlements, ententes de travail, grilles salariales et politiques. Les documents de réunion (avis, ordres du jour, procès-verbaux) sont rattachés à chaque réunion du <a href="#calendrier">calendrier</a>.</p>
+    <p class="sec-lead">Les textes de référence : ententes de travail et grilles salariales. Les règlements et procès-verbaux se trouvent dans la section <a href="#gouvernance">Gouvernance</a>. Les documents de réunion (avis, ordres du jour, procès-verbaux) sont rattachés à chaque réunion du <a href="#calendrier">calendrier</a>.</p>
     <div class="tb-bar">
       <input id="dx-q" type="search" placeholder="Rechercher un document…" aria-label="Rechercher">
       <select id="dx-type" aria-label="Type"><option value="">Tous les types</option></select>
@@ -767,12 +767,9 @@
     <script>
     (function(){
       const D = [
-        { t:"Règlement No. 1 du Regroupement", type:"Règlement", cat:"Gouvernance", eff:"2024-11-06", st:"En vigueur", u:"https://docs.google.com/document/d/1FF0bGFdBcsthC2bFbw49-h8vvQB5Ygtm/edit?usp=drivesdk&ouid=109161669795101989866&rtpof=true&sd=true", n:"Statuts et règlements généraux" },
-        { t:"Règlement No. 2 du Regroupement", type:"Règlement", cat:"Gouvernance", eff:"2024-09-08", st:"En vigueur", u:"https://drive.google.com/file/d/1OI32_v8e9SE2YDumNLgsAM_8JKrICQ8I/view?usp=drivesdk" },
         { t:"Entente de travail 2023-2029", type:"Entente de travail", cat:"Relations de travail", eff:"2023-01-01", exp:"2029-12-31", st:"En vigueur", u:"https://drive.google.com/file/d/1FVfTvnx5fXl4Vk-y8T_0wmcesuE-dEIW/view?usp=drivesdk", n:"Effective le 2025-12-15, avec rétroactivité au 2023-01-01" },
         { t:"RPGG - Convention", type:"Entente de travail", cat:"Relations de travail", st:"En vigueur", u:"https://drive.google.com/file/d/1N7uwikzkCuORankwAhhprdjD62R4opNs/view?usp=drivesdk" },
         { t:"Salaires des pompiers 2025, incluant le rétro 2023-2029", type:"Grille salariale", cat:"Rémunération", eff:"2023-01-01", exp:"2029-12-31", st:"En vigueur", u:"https://drive.google.com/file/d/1V_tpke9p040-_TlWz6q1Fx2NI7HLi5sf/view?usp=drivesdk" },
-        { t:"Politique de confidentialité et de protection des renseignements personnels", type:"Politique", cat:"Confidentialité (Loi 25)", st:"En vigueur", u:"https://drive.google.com/file/d/18nCqRHV950AqdvfBaNx6nZR51FuYxBE5/view?usp=drivesdk" },
         { t:"Modification mineure à l'Entente de travail 2016-2022 : ajout du jour férié de la vérité et de la réconciliation", type:"Entente de travail", cat:"Relations de travail", eff:"2024-09-27", st:"Remplacé", u:"https://regroupement.incendiegaspe.com/hubfs/2024-09-27%20-%20Modification%20mineur%20%C3%A0%20l%27Entente%20%28V2016-01-01%29%20-%20ajout%20du%20jour%20f%C3%A9ri%C3%A9%20de%20la%20v%C3%A9rit%C3%A9%20et%20de%20la%20r%C3%A9conciliation.pdf" },
         { t:"Entente de travail 2016-2022", type:"Entente de travail", cat:"Relations de travail", eff:"2016-01-01", exp:"2022-12-31", st:"Remplacé", u:"https://drive.google.com/file/d/1W__KuCtr1DoBlbUHXrocL28mBamKvbNI/view?usp=drivesdk", n:"Appliquée jusqu'à l'entrée en vigueur de l'entente 2023-2029 (2025-12-15)" },
         { t:"Entente de travail 2005-2008 avec la Ville de Gaspé", type:"Entente de travail", cat:"Relations de travail", eff:"2005-01-01", exp:"2008-12-31", st:"Expiré", u:"https://drive.google.com/file/d/15g7ftmSIBBAtER_G6tCQ9oRCjxG4qrtr/view?usp=drivesdk" },
@@ -797,10 +794,10 @@
         if (view==='table') {
           const th=(k,l,w)=>`<th data-k="${k}" class="sortable${sk===k?' on':''}"${w?` style="width:${w}"`:''}>${l}${sk===k?(sd>0?' ▲':' ▼'):''}</th>`;
           $('dx-out').innerHTML = `<div class="tb-wrap"><table class="tb"><thead><tr>${th('t','Document')}${th('type','Type','10rem')}${th('st','Statut','7.5rem')}${th('eff','Effectif','7rem')}${th('exp','Expiration','7rem')}</tr></thead><tbody>`
-            + L.map(d=>`<tr><td data-l="Document"><a href="${d.u}" target="_blank" rel="noopener">${d.t}</a> <span class="tb-ext">↗</span>${d.n?`<div class="tb-sub">${d.n}</div>`:''}</td><td data-l="Type">${d.type}</td><td data-l="Statut">${pill(d.st)}</td><td class="tb-date" data-l="Effectif">${d.eff||'—'}</td><td class="tb-date" data-l="Expiration">${d.exp||'—'}</td></tr>`).join('') + '</tbody></table></div>';
+            + L.map(d=>`<tr><td data-l="Document"><a href="${d.u}" data-doc target="_blank" rel="noopener">${d.t}</a> <span class="tb-ext">↗</span>${d.n?`<div class="tb-sub">${d.n}</div>`:''}</td><td data-l="Type">${d.type}</td><td data-l="Statut">${pill(d.st)}</td><td class="tb-date" data-l="Effectif">${d.eff||'—'}</td><td class="tb-date" data-l="Expiration">${d.exp||'—'}</td></tr>`).join('') + '</tbody></table></div>';
           $('dx-out').querySelectorAll('th.sortable').forEach(h=>h.onclick=()=>{ const k=h.dataset.k; sd = sk===k ? -sd : (k==='t'||k==='type'||k==='st'?1:-1); sk=k; draw(); });
         } else {
-          $('dx-out').innerHTML = '<div class="dx-grid">' + L.map(d => `<a class="dx-card ${SC[d.st]}" href="${d.u}" target="_blank" rel="noopener">
+          $('dx-out').innerHTML = '<div class="dx-grid">' + L.map(d => `<a class="dx-card ${SC[d.st]}" href="${d.u}" data-doc target="_blank" rel="noopener">
             <div class="dx-tags">${pill(d.st)}<span class="dx-tag">${d.type}</span></div><h4>${d.t}</h4>${d.n?`<div class="dx-note">${d.n}</div>`:''}
             <div class="dx-dates"><span><b>Effectif</b>${d.eff||'—'}</span><span><b>Expiration</b>${d.exp||'—'}</span></div></a>`).join('') + '</div>';
         }
@@ -977,6 +974,26 @@
     </script>
 
 
+    <h3 class="gv-h">Documents de gouvernance</h3>
+    <p class="gv-lead">Règlements, politique et procès-verbaux contenant les résolutions adoptées par les membres. Cliquez sur un document pour le lire.</p>
+    <div id="gd-out"></div>
+    <script>
+    (function(){
+      const G = [
+        { t:"Règlement No. 1 du Regroupement", n:"Statuts et règlements généraux", type:"Règlement", d:"2024-11-06", st:"En vigueur", u:"https://docs.google.com/document/d/1FF0bGFdBcsthC2bFbw49-h8vvQB5Ygtm/edit?usp=drivesdk" },
+        { t:"Règlement No. 2 du Regroupement", type:"Règlement", d:"2024-09-08", st:"En vigueur", u:"https://drive.google.com/file/d/1OI32_v8e9SE2YDumNLgsAM_8JKrICQ8I/view?usp=drivesdk" },
+        { t:"Politique de confidentialité et de protection des renseignements personnels", n:"Loi 25", type:"Politique", st:"En vigueur", u:"https://drive.google.com/file/d/18nCqRHV950AqdvfBaNx6nZR51FuYxBE5/view?usp=drivesdk" },
+        { t:"Procès-verbal de l'Assemblée générale ordinaire des membres", type:"Procès-verbal et résolutions", d:"2025-05-11", st:"Projet", n:"À adopter à la prochaine assemblée générale", u:"https://docs.google.com/document/d/1--wkmARKuHRA1BBcygu4GyvNdh2A_h3f_AaHmehho6g/edit?usp=drivesdk" },
+        { t:"Procès-verbal de l'Assemblée générale annuelle", type:"Procès-verbal et résolutions", d:"2024-11-06", st:"Adopté", u:"https://drive.google.com/file/d/1UYJj5gqBQuQwWc9JG435SpeLr7qDpj72/view?usp=drivesdk" },
+        { t:"Procès-verbal de l'Assemblée extraordinaire des membres", type:"Procès-verbal et résolutions", d:"2024-11-06", st:"Adopté", u:"https://drive.google.com/file/d/1ZrQGFKWnxFh4ylLhD0LJqraZ-Hyq7Om_/view?usp=drivesdk" },
+        { t:"Avis de changement d'occupation de postes", type:"Avis aux membres", d:"2024-11", st:"Archivé", u:"https://docs.google.com/document/d/1UcQwadeIR_GNHEh19tJZ7yVcrM5chVAjQ8cGoAGlP2I/edit?usp=drivesdk" }
+      ];
+      const SC = { "En vigueur":"s-vigueur", "Adopté":"s-vigueur", "Projet":"s-avenir", "Archivé":"s-archive" };
+      document.getElementById('gd-out').innerHTML = '<div class="tb-wrap"><table class="tb"><thead><tr><th>Document</th><th style="width:13rem">Type</th><th style="width:7rem">Date</th><th style="width:7.5rem">Statut</th></tr></thead><tbody>'
+        + G.map(d=>`<tr><td data-l="Document"><a href="${d.u}" data-doc target="_blank" rel="noopener">${d.t}</a>${d.n?`<div class="tb-sub">${d.n}</div>`:''}</td><td data-l="Type">${d.type}</td><td class="tb-date" data-l="Date">${d.d||'—'}</td><td data-l="Statut"><span class="dx-tag st ${SC[d.st]}">${d.st}</span></td></tr>`).join('') + '</tbody></table></div>';
+    })();
+    </script>
+
     <h4>Historique des instances (cliquez pour afficher) :</h4>
 
     <div class="collapsible-header" onclick="toggleCollapsible(this)">Composition des instances en 2024</div>
@@ -1083,5 +1100,26 @@ function toggleCollapsible(el) {
 }
 </script>
 
+<div id="dlb" class="lb" role="dialog" aria-modal="true" aria-labelledby="dlb-title">
+  <div class="lb-box" style="width:min(1000px,100%)">
+    <div class="lb-head"><h3 id="dlb-title"></h3><a id="dlb-pop" class="btn dark" href="#" target="_blank" rel="noopener" style="margin-left:auto">Lire en plein écran ↗</a><button class="lb-close" style="margin-left:0" aria-label="Fermer">×</button></div>
+    <div class="lb-body"><iframe id="dlb-frame" class="lb-frame" style="height:72vh" title="Aperçu du document"></iframe>
+      <p style="font-size:.8rem;color:var(--text-light);margin:.6rem 0 0">L'aperçu ne s'affiche pas? Utilisez le bouton « Lire en plein écran ».</p></div>
+  </div>
+</div>
+<script>
+(function(){
+  const dlb=document.getElementById('dlb'), fr=document.getElementById('dlb-frame');
+  const pv=u=>{ let m=u.match(/\/d\/([\w-]+)/); if(!m) return u; const id=m[1];
+    if(/docs\.google\.com\/(document|spreadsheets|presentation)/.test(u) && id.length>40) return u.replace(/\/(edit|view).*$/,'/preview');
+    return 'https://drive.google.com/file/d/'+id+'/preview'; };
+  const close=()=>{ dlb.classList.remove('open'); fr.src='about:blank'; document.body.style.overflow=''; };
+  window.rpggDoc=(u,t)=>{ document.getElementById('dlb-title').textContent=t||'Document'; document.getElementById('dlb-pop').href=u; fr.src=pv(u); dlb.classList.add('open'); document.body.style.overflow='hidden'; };
+  document.addEventListener('click',e=>{ const a=e.target.closest('a[data-doc]'); if(!a||e.metaKey||e.ctrlKey||e.shiftKey) return; e.preventDefault();
+    const t=(a.querySelector('h4')||a).textContent.trim(); rpggDoc(a.href,t); });
+  dlb.querySelector('.lb-close').onclick=close; dlb.onclick=e=>{ if(e.target===dlb) close(); };
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&dlb.classList.contains('open')) close(); });
+})();
+</script>
 </body>
 </html>
