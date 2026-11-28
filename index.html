@@ -580,6 +580,38 @@
     @media (max-width: 860px) { body.home .sidenav a:not(.sn-logo):not(.on) { background:#F1F2F4; } }
     .pf-box { max-width:760px; margin-top:2.5rem; padding-top:1.5rem; border-top:1px solid var(--border); }
     .pf-box .pf-item { margin:.9rem 0; }
+
+    /* LISTE ET LECTEUR (liste réduite à gauche, document à droite) */
+    .tb tbody tr:has(a[data-doc]) { cursor:pointer; }
+    .tb tbody tr:has(a[data-doc]):hover { background:#F7F8FA; }
+    .tb tbody tr:has(a[data-doc]) td:last-child { position:relative; padding-right:2.4rem; }
+    .tb tbody tr:has(a[data-doc]) td:last-child::after { content:'›'; position:absolute; right:.9rem; top:50%; transform:translateY(-50%); font-size:1.6rem; line-height:1; color:#A0AEC0; }
+    .tb tbody tr:has(a[data-doc]):hover td:last-child::after { color:var(--accent); }
+    .tb a[data-doc] { color:var(--primary); text-decoration:none; }
+    section.reading > :not(.sec-head):not(.rd) { display:none !important; }
+    section.reading .sec-filters, section.reading .sec-tog { display:none !important; }
+    section.reading > .sec-head { margin-bottom:0 !important; }
+    .rd { display:grid; grid-template-columns:300px minmax(0,1fr); margin:0 -3rem -3rem; height:calc(100vh - var(--sh,140px)); animation:lbIn .2s ease-out; }
+    .rd-list { border-right:1px solid var(--border); background:#F7F8FA; overflow-y:auto; }
+    .rd-lh { padding:.8rem 1.1rem; font:600 .72rem 'Inter',sans-serif; text-transform:uppercase; letter-spacing:.08em; color:var(--text-light); border-bottom:1px solid var(--border); }
+    .rd-list a { margin-left:0; text-transform:none; letter-spacing:0; font-weight:500; display:flex; align-items:center; justify-content:space-between; gap:.6rem; padding:.75rem 1.1rem; border-bottom:1px solid var(--border); color:var(--primary); text-decoration:none; font-size:.85rem; line-height:1.4; }
+    .rd-list a b { color:#A0AEC0; font-size:1.2rem; font-weight:400; }
+    .rd-list a:hover { background:#EEF0F3; }
+    .rd-list a.on { background:#fff; box-shadow:inset 4px 0 0 var(--accent); font-weight:600; }
+    .rd-list a.on b { color:var(--accent); }
+    .rd-view { display:flex; flex-direction:column; min-width:0; padding:1rem 1.5rem 1.25rem; }
+    .rd-bar { display:flex; align-items:center; gap:1rem; margin-bottom:.8rem; }
+    .rd-bar h3 { flex:1; margin:0; font:600 1.05rem 'Inter',sans-serif; color:var(--primary); min-width:0; }
+    .rd-back { white-space:nowrap; font:600 .85rem 'Inter',sans-serif; color:var(--accent); text-decoration:none; }
+    .rd-view iframe { flex:1; width:100%; min-height:0; border:1px solid var(--border); border-radius:10px; background:#EEF0F3; }
+    .rd-note { margin:.5rem 0 0; font-size:.78rem; color:var(--text-light); }
+    @media (max-width: 860px) {
+      .rd { grid-template-columns:1fr; margin:0 -1rem -1.5rem; height:auto; }
+      .rd-list { display:none; }
+      .rd-view { padding:.9rem 1rem 1rem; }
+      .rd-bar { flex-wrap:wrap; gap:.6rem; } .rd-bar h3 { flex:1 1 100%; order:2; font-size:1rem; } .rd-back { order:1; } .rd-pop { order:3; }
+      .rd-view iframe { height:calc(100vh - var(--hh,64px) - 15rem); min-height:360px; flex:none; }
+    }
 </style>
 </head>
 <body>
@@ -887,7 +919,7 @@
         if (view==='table') {
           const th=(k,l,w)=>`<th data-k="${k}" class="sortable${sk===k?' on':''}"${w?` style="width:${w}"`:''}>${l}${sk===k?(sd>0?' ▲':' ▼'):''}</th>`;
           $('dx-out').innerHTML = `<div class="tb-wrap"><table class="tb"><thead><tr>${th('t','Document')}${th('type','Type','10rem')}${th('st','Statut','7.5rem')}${th('eff','Effectif','7rem')}${th('exp','Expiration','7rem')}</tr></thead><tbody>`
-            + L.map(d=>`<tr><td data-l="Document"><a href="${d.u}" data-doc target="_blank" rel="noopener">${d.t}</a> <span class="tb-ext">↗</span>${d.n?`<div class="tb-sub">${d.n}</div>`:''}</td><td data-l="Type">${d.type}</td><td data-l="Statut">${pill(d.st)}</td><td class="tb-date" data-l="Effectif">${d.eff||'—'}</td><td class="tb-date" data-l="Expiration">${d.exp||'—'}</td></tr>`).join('') + '</tbody></table></div>';
+            + L.map(d=>`<tr><td data-l="Document"><a href="${d.u}" data-doc target="_blank" rel="noopener">${d.t}</a>${d.n?`<div class="tb-sub">${d.n}</div>`:''}</td><td data-l="Type">${d.type}</td><td data-l="Statut">${pill(d.st)}</td><td class="tb-date" data-l="Effectif">${d.eff||'—'}</td><td class="tb-date" data-l="Expiration">${d.exp||'—'}</td></tr>`).join('') + '</tbody></table></div>';
           $('dx-out').querySelectorAll('th.sortable').forEach(h=>h.onclick=()=>{ const k=h.dataset.k; sd = sk===k ? -sd : (k==='t'||k==='type'||k==='st'?1:-1); sk=k; draw(); });
         } else {
           $('dx-out').innerHTML = '<div class="dx-grid">' + L.map(d => `<a class="dx-card ${SC[d.st]}" href="${d.u}" data-doc target="_blank" rel="noopener">
@@ -1170,7 +1202,7 @@
         const q=norm($('rs-q').value);
         const L=R.filter(r=>(!c||r.c===c)&&(!q||norm(r.t+' '+r.c).includes(q))).sort((a,b)=>a.c.localeCompare(b.c)||a.t.localeCompare(b.t));
         $('rs-n').textContent=L.length+(L.length>1?' ressources':' ressource');
-        $('rs-b').innerHTML=L.map(r=>`<tr><td data-l="Ressource"><a href="${r.u}" target="_blank" rel="noopener">${r.t}</a> <span class="tb-ext">↗</span>${r.n?`<div class="tb-sub">${r.n}</div>`:''}</td><td data-l="Catégorie"><span class="tb-pill">${r.c}</span></td><td class="tb-date" data-l="Effectif">${r.eff||'—'}</td><td class="tb-date" data-l="Expiration">${r.exp||'—'}</td><td data-l="Statut"><span class="dx-tag st ${({'En vigueur':'s-vigueur','Remplacé':'s-remplace','Expiré':'s-expire','À vérifier':'s-avenir'})[r.st]||''}">${r.st}</span></td></tr>`).join('') || '<tr><td colspan="3" class="tb-empty">Aucune ressource ne correspond.</td></tr>';
+        $('rs-b').innerHTML=L.map(r=>`<tr><td data-l="Ressource"><a href="${r.u}" data-doc target="_blank" rel="noopener">${r.t}</a>${r.n?`<div class="tb-sub">${r.n}</div>`:''}</td><td data-l="Catégorie"><span class="tb-pill">${r.c}</span></td><td class="tb-date" data-l="Effectif">${r.eff||'—'}</td><td class="tb-date" data-l="Expiration">${r.exp||'—'}</td><td data-l="Statut"><span class="dx-tag st ${({'En vigueur':'s-vigueur','Remplacé':'s-remplace','Expiré':'s-expire','À vérifier':'s-avenir'})[r.st]||''}">${r.st}</span></td></tr>`).join('') || '<tr><td colspan="3" class="tb-empty">Aucune ressource ne correspond.</td></tr>';
       }
       $('rs-q').oninput=draw; draw();
     })();
@@ -1230,10 +1262,9 @@ function toggleCollapsible(el) {
   const pv=u=>{ let m=u.match(/\/d\/([\w-]+)/); if(!m) return u; const id=m[1];
     if(/docs\.google\.com\/(document|spreadsheets|presentation)/.test(u) && id.length>40) return u.replace(/\/(edit|view).*$/,'/preview');
     return 'https://drive.google.com/file/d/'+id+'/preview'; };
+  window.rpggPV=pv;
   const close=()=>{ dlb.classList.remove('open'); fr.src='about:blank'; document.body.style.overflow=''; };
   window.rpggDoc=(u,t)=>{ document.getElementById('dlb-title').textContent=t||'Document'; document.getElementById('dlb-pop').href=u; fr.src=pv(u); dlb.classList.add('open'); document.body.style.overflow='hidden'; };
-  document.addEventListener('click',e=>{ const a=e.target.closest('a[data-doc]'); if(!a||e.metaKey||e.ctrlKey||e.shiftKey) return; e.preventDefault();
-    const t=(a.querySelector('h4')||a).textContent.trim(); rpggDoc(a.href,t); });
   dlb.querySelector('.lb-close').onclick=close; dlb.onclick=e=>{ if(e.target===dlb) close(); };
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&dlb.classList.contains('open')) close(); });
 })();
@@ -1272,8 +1303,41 @@ function toggleCollapsible(el) {
     window.dispatchEvent(new Event('resize'));
     if(scroll){ const top=document.querySelector('.container.app').getBoundingClientRect().top+scrollY-hdr.offsetHeight-(innerWidth<=860?0:16); if(scrollY>top) scrollTo({top,behavior:'smooth'}); }
   }
-  addEventListener('hashchange',()=>show(location.hash.slice(1),true));
-  show(location.hash.slice(1),false);
+  const norm=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const slugify=t=>norm(t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,70);
+  const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const titleOf=a=>(a.querySelector('h4')||a).textContent.trim();
+  function closeR(sec){ if(!sec.classList.contains('reading')) return; sec.classList.remove('reading'); const f=sec.querySelector(':scope > .rd iframe'); if(f){ const n=f.cloneNode(false); n.removeAttribute('src'); f.replaceWith(n); } }
+  function openR(sec, slug){
+    const seen=new Set(), items=[...sec.querySelectorAll('a[data-doc]')].filter(a=>!a.closest('.rd')).map(a=>({u:a.href,t:titleOf(a)})).filter(x=>!seen.has(x.u)&&seen.add(x.u));
+    const cur=items.find(x=>slugify(x.t)===slug); if(!cur){ closeR(sec); return; }
+    let rd=sec.querySelector(':scope > .rd');
+    if(!rd){ rd=document.createElement('div'); rd.className='rd'; rd.innerHTML='<nav class="rd-list" aria-label="Liste des documents"></nav><div class="rd-view"><div class="rd-bar"><a class="rd-back" href="#'+sec.id+'">← Retour à la liste</a><h3></h3><a class="btn dark rd-pop" target="_blank" rel="noopener">Lire en plein écran ↗</a></div><iframe title="Aperçu du document"></iframe><p class="rd-note">L\'aperçu ne s\'affiche pas? Utilisez « Lire en plein écran ».</p></div>'; (sec.querySelector(':scope > .sec-head')||sec.firstChild).after(rd); }
+    rd.querySelector('.rd-list').innerHTML='<div class="rd-lh">'+items.length+(items.length>1?' documents':' document')+'</div>'+items.map(x=>`<a href="#${sec.id}/${slugify(x.t)}"${x===cur?' class="on" aria-current="true"':''}><span>${esc(x.t)}</span><b>›</b></a>`).join('');
+    rd.querySelector('h3').textContent=cur.t; rd.querySelector('.rd-pop').href=cur.u;
+    const f=rd.querySelector('iframe'), src=(window.rpggPV||(u=>u))(cur.u); if(f.getAttribute('src')!==src){ const n=f.cloneNode(false); n.setAttribute('src',src); f.replaceWith(n); }
+    if(sec.id==='gouvernance'){ const p6=document.getElementById('gv-p6'); if(p6&&!p6.classList.contains('on')){ const b=sec.querySelector('.gv-tabs button[data-p=gv-p6]'); if(b) b.click(); } }
+    sec.classList.add('reading');
+    const sh=sec.querySelector(':scope > .sec-head'); rd.style.setProperty('--sh',(sh?sh.offsetHeight:0)+'px');
+    const on=rd.querySelector('.rd-list a.on'); if(on) on.scrollIntoView({block:'nearest'});
+    const top=sec.getBoundingClientRect().top+scrollY-(innerWidth<=860?hdr.offsetHeight+48:0); if(Math.abs(scrollY-top)>4) scrollTo({top});
+  }
+  function route(scroll){
+    const h=decodeURIComponent(location.hash.slice(1)), [base,slug]=h.split('/');
+    show(base, scroll && !slug);
+    secs.forEach(sec=>{ if(sec.id!==base||!slug) closeR(sec); });
+    if(slug){ const sec=document.getElementById(base); if(sec) openR(sec,slug); }
+  }
+  document.addEventListener('click',e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey) return;
+    let a=e.target.closest('a[data-doc]');
+    if(!a){ const tr=e.target.closest('tr'); if(tr && !e.target.closest('a,button,input,select')) a=tr.querySelector('a[data-doc]'); }
+    if(!a || a.closest('.rd')) return;
+    const sec=a.closest('.container.app > section'); e.preventDefault();
+    if(sec) location.hash=sec.id+'/'+slugify(titleOf(a)); else if(window.rpggDoc) rpggDoc(a.href,titleOf(a));
+  });
+  addEventListener('hashchange',()=>route(true));
+  route(false);
 })();
 </script>
 </body>
