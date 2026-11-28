@@ -555,6 +555,7 @@
     .container.app > section { margin:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; min-height:100vh; padding:0 3rem 3rem !important; background:var(--white); }
     .sec-head { margin:0 -3rem 1.75rem !important; padding:1.75rem 3rem 1.1rem !important; background:#EEF0F3 !important; border-radius:0 !important; border-bottom:1px solid #DCE0E6 !important; }
     .sec-head h2 { margin-bottom:1rem; }
+    .sec-head .gv-tabs { margin:0; }
     .sec-head .tb-bar input, .sec-head .tb-bar select, .sec-head input, .sec-head select { background:#fff; }
     .sec-head .cal-chip:not(.on), .sec-head .tb-chips button:not(.on) { background:#fff; }
     .hero { min-height:100vh !important; border-radius:0 !important; margin:0 !important; }
@@ -563,6 +564,7 @@
       .sec-head { margin:0 -1rem 1.25rem !important; padding:1.1rem 1rem .9rem !important; }
       .hero { min-height:calc(100vh - var(--hh,64px) - 3.2rem) !important; }
     }
+    .contact-card { grid-template-columns:1fr !important; max-width:620px; gap:1rem !important; }
 </style>
 </head>
 <body>
@@ -651,7 +653,7 @@
         const q=norm($('nw-q').value), c=$('nw-c').value;
         const L=N.filter(n=>(!yr||n.d.startsWith(yr))&&(!c||n.c===c)&&(!q||norm(n.t+' '+n.c).includes(q)));
         $('nw-n').textContent=L.length+(L.length>1?' communiqués':' communiqué');
-        $('nw-b').innerHTML=L.slice(0,lim).map(n=>`<tr><td class="tb-date" data-l="Date">${n.d}</td><td data-l="Communiqué">${n.tag?`<span class="tb-flag">${n.tag}</span> `:''}${n.ev?`<a href="#calendrier" data-ev="${n.ev}" class="nw-ev">${n.t}</a> <span class="tb-cal">📅 Au calendrier</span>`:n.u?`<a href="${n.u}" target="_blank" rel="noopener">${n.t}</a> <span class="tb-ext">↗</span>`:n.t}</td><td data-l="Catégorie"><span class="tb-pill">${n.c}</span></td></tr>`).join('') || '<tr><td colspan="3" class="tb-empty">Aucun communiqué ne correspond.</td></tr>';
+        $('nw-b').innerHTML=L.slice(0,lim).map(n=>`<tr><td class="tb-date" data-l="Date">${n.d}</td><td data-l="Communiqué">${n.tag?`<span class="tb-flag">${n.tag}</span> `:''}${n.ev?`<a href="#calendrier" data-ev="${n.ev}" class="nw-ev">${n.t}</a> <span class="tb-cal">📅 Au calendrier</span>`:n.u?`<a href="${n.u}" target="_blank" rel="noopener">${n.t}</a> <span class="tb-ext">↗</span>`:n.t}</td><td data-l="Catégorie"><span class="tb-pill">${n.c}</span></td></tr>`).join('') || '<tr><td colspan="5" class="tb-empty">Aucun communiqué ne correspond.</td></tr>';
         $('nw-b').querySelectorAll('.nw-ev').forEach(a=>a.onclick=ev=>{ const [d,g]=a.dataset.ev.split('|'); if(d==='cal'||!window.rpggOpen) return; ev.preventDefault(); window.rpggOpen(d,g); });
         $('nw-more').style.display = L.length>lim ? '' : 'none'; $('nw-more').textContent='Afficher plus ('+(L.length-lim)+')';
       }
@@ -971,15 +973,16 @@
       .gv-src { font-size:.78rem; color:var(--text-light); margin-top:1rem; }
     </style>
 
-    <h3 class="gv-h">Comprendre notre gouvernance</h3>
     <p class="gv-lead">Les membres décident en assemblée générale. Le Comité exécutif dirige et recommande. Le Conseil élargi nomme nos représentants et vote les lettres d'entente. Les comités font rapport.</p>
 
     <div class="gv-tabs" role="tablist">
-      <button class="cal-chip on" data-p="gv-p1">🏛️ Qui fait quoi</button>
-      <button class="cal-chip" data-p="gv-p2">🔁 Comment une décision se prend</button>
-      <button class="cal-chip" data-p="gv-p3">⚖️ Quorums et avis</button>
-      <button class="cal-chip" data-p="gv-p4">✍️ Modifier nos règlements</button>
-      <button class="cal-chip" data-p="gv-p5">🗳️ Élections</button>
+      <button class="cal-chip on" data-p="gv-p1">Qui fait quoi</button>
+      <button class="cal-chip" data-p="gv-p2">Comment une décision se prend</button>
+      <button class="cal-chip" data-p="gv-p3">Quorums et avis</button>
+      <button class="cal-chip" data-p="gv-p4">Modifier nos règlements</button>
+      <button class="cal-chip" data-p="gv-p5">Élections</button>
+      <button class="cal-chip" data-p="gv-p6">Documents</button>
+      <button class="cal-chip" data-p="gv-p7">Historique des instances</button>
     </div>
 
     <div class="gv-pane on" id="gv-p1">
@@ -1073,12 +1076,18 @@
       document.querySelectorAll('.gv-tabs .cal-chip').forEach(b => b.onclick = () => {
         document.querySelectorAll('.gv-tabs .cal-chip').forEach(x=>x.classList.remove('on')); b.classList.add('on');
         document.querySelectorAll('.gv-pane').forEach(p=>p.classList.toggle('on', p.id===b.dataset.p));
+        const src=document.querySelector('#gouvernance > .gv-src'); if(src) src.style.display = /gv-p[67]/.test(b.dataset.p) ? 'none' : '';
+        const f=b.closest('.sec-filters'), t=document.querySelector('#gouvernance .sec-tog');
+        if(t){ t.firstChild.textContent='Rubrique : '+b.textContent+' '; }
+        if(f && innerWidth<=860 && f.classList.contains('open')) t.click();
+        if(innerWidth>860){ const sec=document.getElementById('gouvernance'); if(scrollY>sec.offsetTop) scrollTo({top:sec.offsetTop,behavior:'smooth'}); }
       });
     })();
     </script>
 
 
-    <h3 class="gv-h">Documents de gouvernance</h3>
+    <div class="gv-pane" id="gv-p6">
+    <h3 class="gv-h" style="margin-top:0">Documents de gouvernance</h3>
     <p class="gv-lead">Règlements, politique et procès-verbaux contenant les résolutions adoptées par les membres. Cliquez sur un document pour le lire.</p>
     <div id="gd-out"></div>
     <script>
@@ -1097,11 +1106,12 @@
         + G.map(d=>`<tr><td data-l="Document"><a href="${d.u}" data-doc target="_blank" rel="noopener">${d.t}</a>${d.n?`<div class="tb-sub">${d.n}</div>`:''}</td><td data-l="Type">${d.type}</td><td class="tb-date" data-l="Date">${d.d||'—'}</td><td data-l="Statut"><span class="dx-tag st ${SC[d.st]}">${d.st}</span></td></tr>`).join('') + '</tbody></table></div>';
     })();
     </script>
+    </div>
 
-    <h4>Historique des instances (cliquez pour afficher) :</h4>
+    <div class="gv-pane" id="gv-p7">
 
-    <div class="collapsible-header" onclick="toggleCollapsible(this)">Composition des instances en 2024</div>
-    <div class="collapsible-content">
+    <h3 class="gv-h" style="margin-top:0">Composition des instances en 2024</h3>
+    <div>
 
       <h3>Personne responsable de la protection des renseignements personnels, conformément à la Loi 25, effectif le 2024-11-05:</h3>
       <p>Adam Normand</p>
@@ -1141,22 +1151,23 @@
         <li>Il se peut que le Comité de négociation soit composé à 100% de membres ayant déjà un rôle au Conseil élargi.</li>
       </ul>
     </div>
+    </div>
 
   </section>
 
   <!-- RESSOURCES -->
   <section id="ressources">
     <h2>Ressources de l'employeur</h2>
-    <p class="sec-lead">Documents fournis par la Ville et le Service de sécurité incendie : assurances, procédures, fonctions et formulaires. Les règlements et ententes du Regroupement sont dans la section <a href="#documents">Documents</a>.</p>
+    <p class="sec-lead">Documents fournis par la Ville et le Service de sécurité incendie : assurances, procédures, fonctions et formulaires. Les ententes du Regroupement sont dans la section <a href="#documents">Documents</a>, et les règlements dans la section <a href="#gouvernance">Gouvernance</a>.</p>
     <div class="tb-bar">
       <input id="rs-q" type="search" placeholder="Rechercher une ressource…" aria-label="Rechercher">
       <div class="tb-chips" id="rs-c"></div>
       <span class="tb-count" id="rs-n"></span>
     </div>
-    <div class="tb-wrap"><table class="tb"><thead><tr><th>Ressource</th><th style="width:12rem">Catégorie</th><th style="width:7.5rem">Version</th></tr></thead><tbody id="rs-b"></tbody></table></div>
+    <div class="tb-wrap"><table class="tb"><thead><tr><th>Ressource</th><th style="width:12rem">Catégorie</th><th style="width:7rem">Effectif</th><th style="width:7rem">Expiration</th><th style="width:7.5rem">Statut</th></tr></thead><tbody id="rs-b"></tbody></table></div>
     <script>
     (function(){
-      const R = [{"t": "SSQ Groupe Financier - Brochure Régime d'assurances collectives des Pompiers de la Ville de Gaspé", "c": "Assurances", "d": "", "u": "https://regroupement.incendiegaspe.com/hubfs/SSQ%20Groupe%20Financier%20-%20Brochure%20R%C3%A9gime%20d'assurances%20collectives%20des%20Pompiers%20de%20la%20Ville%20de%20Gasp%C3%A9.pdf"}, {"t": "SSQ Groupe Financier - Document résumé sur les Assurances collectives", "c": "Assurances", "d": "", "u": "https://regroupement.incendiegaspe.com/hubfs/SSQ%20Groupe%20Financier%20-%20Document%20r%C3%A9sum%C3%A9%20sur%20les%20Assurances%20collectives.pdf"}, {"t": "AXA - Assurances vie 100K$", "c": "Assurances", "d": "", "u": "https://regroupement.incendiegaspe.com/hubfs/AXA%20-%20Assurances%20vie%20100K$.pdf"}, {"t": "Organigramme du SSI Gaspé - Août 2024", "c": "Organisation et fonctions", "d": "2024-08", "u": "https://regroupement.incendiegaspe.com/hubfs/Organigramme%20du%20SSI%20Gasp%C3%A9%20-%20Ao%C3%BBt%202024.pdf"}, {"t": "Description de la fonction - Pompier à temps partiel", "c": "Organisation et fonctions", "d": "", "u": "https://drive.google.com/file/d/1JNjX0qHIWaApEICE2i2Lw6xyfoV4nBRb/view?usp=drivesdk"}, {"t": "Description de la fonction - Lieutenant à temps partiel", "c": "Organisation et fonctions", "d": "", "u": "https://drive.google.com/file/d/1e_g4BpV-9SHIYwBjs5DgaBmR9VG0bluM/view?usp=drivesdk"}, {"t": "RPGG - Information - Équipe de réservistes", "c": "Organisation et fonctions", "d": "", "u": "https://drive.google.com/file/d/1AI70qvzSVjdYG_HVgV8hwO0_QmlFRQEd/view?usp=drivesdk"}, {"t": "RPGG - Information - Encadrement des pompiers", "c": "Organisation et fonctions", "d": "", "u": "https://drive.google.com/file/d/1NPhogoGdrRPB8p-7U0IEn6nCV6qG-Odb/view?usp=drivesdk"}, {"t": "Programme de prévention Service protection contre les incendies 2024-10-30", "c": "Santé et sécurité", "d": "2024-10-30", "u": "https://drive.google.com/file/d/13VWqEQuhzPPzrCBo-Fq5zxPNq1DqloRm/view?usp=drivesdk"}, {"t": "Guide d'entretien de l'habit de combat (fourni par les RH de la Ville le 2024-10-30)", "c": "Santé et sécurité", "d": "2024-10-30", "u": "https://regroupement.incendiegaspe.com/hubfs/Guide%20d'entretien%20de%20l'habit%20de%20combat%20(fourni%20par%20les%20RH%20de%20la%20Ville%20le%202024-10-30).pdf"}, {"t": "Formulaire d'accusé de réception / engagement (fourni par les RH de la Ville le 2024-10-30)", "c": "Formulaires RH", "d": "2024-10-30", "u": "https://regroupement.incendiegaspe.com/hubfs/Formulaire%20d'accus%C3%A9%20de%20r%C3%A9ception%20-%20engagement%20(fourni%20par%20les%20RH%20de%20la%20Ville%20le%202024-10-30).pdf"}, {"t": "PON-001 - Sorties des unités (V2015-06-01)", "c": "Procédures (PON)", "d": "2015-06-01", "u": "https://drive.google.com/file/d/1m6rfOkfWdX7VUv2kmTdPNMPbBJEwhYPj/view?usp=drivesdk"}, {"t": "PON-002 - Personnel à bord des unités (V2015-06-01)", "c": "Procédures (PON)", "d": "2015-06-01", "u": "https://drive.google.com/file/d/1m83uyvbWjOARLi5FkPhKZ8nS2CbPde35/view?usp=drivesdk"}, {"t": "PON-003 - Véhicule d'état major (V2015-06-01)", "c": "Procédures (PON)", "d": "2015-06-01", "u": "https://drive.google.com/file/d/1m8CVev4xHfG9ZWtwGUOObTcYftLOtbn-/view?usp=drivesdk"}, {"t": "PON-004 - Prise de présences (V2015-06-01)", "c": "Procédures (PON)", "d": "2015-06-01", "u": "https://drive.google.com/file/d/1m8eiFUNmFAFr5dWr9Banch9VlD57bMmi/view?usp=drivesdk"}, {"t": "PON-005 - Programme d'entraînement des pompiers (V2018-01-01)", "c": "Procédures (PON)", "d": "2018-01-01", "u": "https://drive.google.com/file/d/1nTs6VG3O69w6Op4_PRW-peGP91AGNqza/view?usp=drivesdk"}, {"t": "PON-006 - Dénombrement des pompiers (V2020-11-01)", "c": "Procédures (PON)", "d": "2020-11-01", "u": "https://drive.google.com/file/d/1nVcttB0p_8b_ZoJIiPZxWZic8VWWKVEP/view?usp=drivesdk"}];
+      const R = [{"t": "SSQ Groupe Financier - Brochure Régime d'assurances collectives des Pompiers de la Ville de Gaspé", "c": "Assurances", "u": "https://regroupement.incendiegaspe.com/hubfs/SSQ%20Groupe%20Financier%20-%20Brochure%20R%C3%A9gime%20d'assurances%20collectives%20des%20Pompiers%20de%20la%20Ville%20de%20Gasp%C3%A9.pdf", "eff": "", "exp": "", "st": "En vigueur"}, {"t": "SSQ Groupe Financier - Document résumé sur les Assurances collectives", "c": "Assurances", "u": "https://regroupement.incendiegaspe.com/hubfs/SSQ%20Groupe%20Financier%20-%20Document%20r%C3%A9sum%C3%A9%20sur%20les%20Assurances%20collectives.pdf", "eff": "", "exp": "", "st": "En vigueur"}, {"t": "AXA - Assurances vie 100K$", "c": "Assurances", "u": "https://regroupement.incendiegaspe.com/hubfs/AXA%20-%20Assurances%20vie%20100K$.pdf", "eff": "", "exp": "", "st": "À vérifier", "n": "Prestation augmentée (communiqué du 2026-01-25) : confirmer si ce document est à jour"}, {"t": "Organigramme du SSI Gaspé - Août 2024", "c": "Organisation et fonctions", "u": "https://regroupement.incendiegaspe.com/hubfs/Organigramme%20du%20SSI%20Gasp%C3%A9%20-%20Ao%C3%BBt%202024.pdf", "eff": "2024-08", "exp": "", "st": "En vigueur"}, {"t": "Description de la fonction - Pompier à temps partiel", "c": "Organisation et fonctions", "u": "https://drive.google.com/file/d/1JNjX0qHIWaApEICE2i2Lw6xyfoV4nBRb/view?usp=drivesdk", "eff": "", "exp": "", "st": "En vigueur"}, {"t": "Description de la fonction - Lieutenant à temps partiel", "c": "Organisation et fonctions", "u": "https://drive.google.com/file/d/1e_g4BpV-9SHIYwBjs5DgaBmR9VG0bluM/view?usp=drivesdk", "eff": "", "exp": "", "st": "En vigueur"}, {"t": "RPGG - Information - Équipe de réservistes", "c": "Organisation et fonctions", "u": "https://drive.google.com/file/d/1AI70qvzSVjdYG_HVgV8hwO0_QmlFRQEd/view?usp=drivesdk", "eff": "", "exp": "", "st": "En vigueur"}, {"t": "RPGG - Information - Encadrement des pompiers", "c": "Organisation et fonctions", "u": "https://drive.google.com/file/d/1NPhogoGdrRPB8p-7U0IEn6nCV6qG-Odb/view?usp=drivesdk", "eff": "", "exp": "", "st": "En vigueur"}, {"t": "Programme de prévention Service protection contre les incendies 2024-10-30", "c": "Santé et sécurité", "u": "https://drive.google.com/file/d/13VWqEQuhzPPzrCBo-Fq5zxPNq1DqloRm/view?usp=drivesdk", "eff": "2024-10-30", "exp": "", "st": "En vigueur"}, {"t": "Guide d'entretien de l'habit de combat (fourni par les RH de la Ville le 2024-10-30)", "c": "Santé et sécurité", "u": "https://regroupement.incendiegaspe.com/hubfs/Guide%20d'entretien%20de%20l'habit%20de%20combat%20(fourni%20par%20les%20RH%20de%20la%20Ville%20le%202024-10-30).pdf", "eff": "2024-10-30", "exp": "", "st": "En vigueur"}, {"t": "Formulaire d'accusé de réception / engagement (fourni par les RH de la Ville le 2024-10-30)", "c": "Formulaires RH", "u": "https://regroupement.incendiegaspe.com/hubfs/Formulaire%20d'accus%C3%A9%20de%20r%C3%A9ception%20-%20engagement%20(fourni%20par%20les%20RH%20de%20la%20Ville%20le%202024-10-30).pdf", "eff": "2024-10-30", "exp": "", "st": "En vigueur"}, {"t": "PON-001 - Sorties des unités (V2015-06-01)", "c": "Procédures (PON)", "u": "https://drive.google.com/file/d/1m6rfOkfWdX7VUv2kmTdPNMPbBJEwhYPj/view?usp=drivesdk", "eff": "2015-06-01", "exp": "", "st": "En vigueur"}, {"t": "PON-002 - Personnel à bord des unités (V2015-06-01)", "c": "Procédures (PON)", "u": "https://drive.google.com/file/d/1m83uyvbWjOARLi5FkPhKZ8nS2CbPde35/view?usp=drivesdk", "eff": "2015-06-01", "exp": "", "st": "En vigueur"}, {"t": "PON-003 - Véhicule d'état major (V2015-06-01)", "c": "Procédures (PON)", "u": "https://drive.google.com/file/d/1m8CVev4xHfG9ZWtwGUOObTcYftLOtbn-/view?usp=drivesdk", "eff": "2015-06-01", "exp": "", "st": "En vigueur"}, {"t": "PON-004 - Prise de présences (V2015-06-01)", "c": "Procédures (PON)", "u": "https://drive.google.com/file/d/1m8eiFUNmFAFr5dWr9Banch9VlD57bMmi/view?usp=drivesdk", "eff": "2015-06-01", "exp": "", "st": "En vigueur"}, {"t": "PON-005 - Programme d'entraînement des pompiers (V2018-01-01)", "c": "Procédures (PON)", "u": "https://drive.google.com/file/d/1nTs6VG3O69w6Op4_PRW-peGP91AGNqza/view?usp=drivesdk", "eff": "2018-01-01", "exp": "", "st": "En vigueur"}, {"t": "PON-006 - Dénombrement des pompiers (V2020-11-01)", "c": "Procédures (PON)", "u": "https://drive.google.com/file/d/1nVcttB0p_8b_ZoJIiPZxWZic8VWWKVEP/view?usp=drivesdk", "eff": "2020-11-01", "exp": "", "st": "En vigueur"}];
       const $=id=>document.getElementById(id), norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
       const cats=[...new Set(R.map(r=>r.c))].sort(); let c='';
       $('rs-c').innerHTML='<button class="cal-chip on" data-c="">Toutes</button>'+cats.map(x=>`<button class="cal-chip" data-c="${x}">${x} <small>${R.filter(r=>r.c===x).length}</small></button>`).join('');
@@ -1165,7 +1176,7 @@
         const q=norm($('rs-q').value);
         const L=R.filter(r=>(!c||r.c===c)&&(!q||norm(r.t+' '+r.c).includes(q))).sort((a,b)=>a.c.localeCompare(b.c)||a.t.localeCompare(b.t));
         $('rs-n').textContent=L.length+(L.length>1?' ressources':' ressource');
-        $('rs-b').innerHTML=L.map(r=>`<tr><td data-l="Ressource"><a href="${r.u}" target="_blank" rel="noopener">${r.t}</a> <span class="tb-ext">↗</span></td><td data-l="Catégorie"><span class="tb-pill">${r.c}</span></td><td class="tb-date" data-l="Version">${r.d||'—'}</td></tr>`).join('') || '<tr><td colspan="3" class="tb-empty">Aucune ressource ne correspond.</td></tr>';
+        $('rs-b').innerHTML=L.map(r=>`<tr><td data-l="Ressource"><a href="${r.u}" target="_blank" rel="noopener">${r.t}</a> <span class="tb-ext">↗</span>${r.n?`<div class="tb-sub">${r.n}</div>`:''}</td><td data-l="Catégorie"><span class="tb-pill">${r.c}</span></td><td class="tb-date" data-l="Effectif">${r.eff||'—'}</td><td class="tb-date" data-l="Expiration">${r.exp||'—'}</td><td data-l="Statut"><span class="dx-tag st ${({'En vigueur':'s-vigueur','Remplacé':'s-remplace','Expiré':'s-expire','À vérifier':'s-avenir'})[r.st]||''}">${r.st}</span></td></tr>`).join('') || '<tr><td colspan="3" class="tb-empty">Aucune ressource ne correspond.</td></tr>';
       }
       $('rs-q').oninput=draw; draw();
     })();
@@ -1227,7 +1238,7 @@ function toggleCollapsible(el) {
 </script>
 <script>
 (function(){
-  const M={ nouvelles:['.tb-bar'], calendrier:['.cv-top','#cv-groups'], documents:['.tb-bar','#dx-adv','#dx-count'], gouvernance:[], ressources:['.tb-bar'], contact:[] };
+  const M={ nouvelles:['.tb-bar'], calendrier:['.cv-top','#cv-groups'], documents:['.tb-bar','#dx-adv','#dx-count'], gouvernance:['.gv-tabs'], ressources:['.tb-bar'], contact:[] };
   Object.keys(M).forEach(id=>{
     const sec=document.getElementById(id); if(!sec) return; const h2=sec.querySelector(':scope > h2'); if(!h2) return;
     const head=document.createElement('div'); head.className='sec-head';
@@ -1236,7 +1247,8 @@ function toggleCollapsible(el) {
     if(parts.length){
       const f=document.createElement('div'); f.className='sec-filters'; parts.forEach(x=>f.appendChild(x)); head.appendChild(f);
       const b=document.createElement('button'); b.type='button'; b.className='sec-tog'; b.setAttribute('aria-expanded','false');
-      b.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> Rechercher et filtrer <span>▾</span>';
+      const lbl = id==='gouvernance' ? '' : 'Rechercher et filtrer';
+      b.innerHTML=(id==='gouvernance'?'Rubrique : Qui fait quoi ':'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> ')+lbl+' <span>▾</span>';
       b.onclick=()=>{ const o=f.classList.toggle('open'); b.classList.toggle('on',o); b.setAttribute('aria-expanded',o); b.querySelector('span').textContent=o?'▴':'▾'; };
       top.appendChild(b);
     }
