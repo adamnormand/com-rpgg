@@ -440,6 +440,22 @@
       .lb-frame, #dlb-frame { height:calc(100vh - 11rem) !important; }
       .hero p { display:none; } .hero h1 { margin:0; }
     }
+
+    /* EN-TÊTES DE SECTION : collants sur ordinateur, filtres repliables sur mobile */
+    .sec-head { position:sticky; top:var(--hh,95px); z-index:20; background:var(--white); margin:-2.5rem -2.5rem 1.25rem; padding:1.75rem 2.5rem .9rem; border-radius:8px 8px 0 0; border-bottom:1px solid var(--border); }
+    .sec-head.stuck { box-shadow:0 8px 14px -10px rgba(0,0,0,.25); border-radius:0; }
+    .sec-head h2 { margin-bottom:.9rem; }
+    .sec-head .tb-bar:last-child, .sec-head > :last-child { margin-bottom:0; }
+    .sec-tog { display:none; }
+    @media (max-width: 860px) {
+      .sec-head { position:static; margin:0 0 1rem; padding:0; border:0; box-shadow:none !important; }
+      .sec-head .sec-top { display:block; }
+      .sec-head h2 { margin-bottom:.6rem; }
+      .sec-tog { display:flex; width:100%; justify-content:center; align-items:center; gap:.35rem; flex:0 0 auto; border:1px solid var(--border); background:var(--bg); color:var(--primary); border-radius:999px; padding:.45rem .8rem; font:600 .78rem 'Inter',sans-serif; cursor:pointer; margin-bottom:.6rem; }
+      .sec-tog.on { background:var(--primary); color:#fff; border-color:var(--primary); }
+      .sec-filters { display:none; padding-top:.4rem; }
+      .sec-filters.open { display:block; animation:lbIn .15s ease-out; }
+    }
     /* tables, filtres, onglet communications */
     .tb-bar { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-bottom:.8rem; }
     .tb-bar input[type=search] { flex:1 1 240px; }
@@ -1150,6 +1166,26 @@ function toggleCollapsible(el) {
     const t=(a.querySelector('h4')||a).textContent.trim(); rpggDoc(a.href,t); });
   dlb.querySelector('.lb-close').onclick=close; dlb.onclick=e=>{ if(e.target===dlb) close(); };
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&dlb.classList.contains('open')) close(); });
+})();
+</script>
+<script>
+(function(){
+  const M={ nouvelles:['.tb-bar'], calendrier:['.cv-top','#cv-groups'], documents:['.tb-bar','#dx-adv','#dx-count'], gouvernance:[], ressources:['.tb-bar'], contact:[] };
+  Object.keys(M).forEach(id=>{
+    const sec=document.getElementById(id); if(!sec) return; const h2=sec.querySelector(':scope > h2'); if(!h2) return;
+    const head=document.createElement('div'); head.className='sec-head';
+    const top=document.createElement('div'); top.className='sec-top'; h2.before(head); head.appendChild(top); top.appendChild(h2);
+    const parts=M[id].map(q=>sec.querySelector(':scope > '+q)).filter(Boolean);
+    if(parts.length){
+      const f=document.createElement('div'); f.className='sec-filters'; parts.forEach(x=>f.appendChild(x)); head.appendChild(f);
+      const b=document.createElement('button'); b.type='button'; b.className='sec-tog'; b.setAttribute('aria-expanded','false');
+      b.innerHTML='🔎 Rechercher et filtrer <span>▾</span>';
+      b.onclick=()=>{ const o=f.classList.toggle('open'); b.classList.toggle('on',o); b.setAttribute('aria-expanded',o); b.querySelector('span').textContent=o?'▴':'▾'; };
+      top.appendChild(b);
+    }
+  });
+  const upd=()=>document.querySelectorAll('.sec-head').forEach(h=>{ const hh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||0; h.classList.toggle('stuck', innerWidth>860 && h.getBoundingClientRect().top<=hh+1 && h.parentElement.getBoundingClientRect().top<hh-1); });
+  addEventListener('scroll',upd,{passive:true}); addEventListener('resize',upd);
 })();
 </script>
 <script>
