@@ -602,182 +602,129 @@
       .lb-note { background:#FFF8E6; border-left:4px solid #D69E2E; border-radius:8px; padding:.75rem 1rem; font-size:.9rem; }
       @media (max-width:600px) { .cal-next { flex-direction:column; text-align:center; } .lb-frame { height:55vh; } .cal-month { margin-left:0; } }
     </style>
+    <style>
+      .cv-top { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-bottom:.7rem; }
+      .cv-seg { display:inline-flex; border:1px solid var(--border); border-radius:999px; overflow:hidden; }
+      .cv-seg button { border:none; background:var(--white); padding:.45rem .95rem; font:600 .84rem 'Inter',sans-serif; cursor:pointer; color:var(--text); }
+      .cv-seg button.on { background:var(--primary); color:#fff; }
+      .cv-top input[type=search] { flex:1 1 200px; padding:.5rem .8rem; border:1px solid var(--border); border-radius:10px; font:500 .88rem 'Inter',sans-serif; }
+      .cv-chk { display:flex; align-items:center; gap:.35rem; font-size:.84rem; color:var(--text-light); }
+      .cv-groups { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:1.2rem; }
+      .cv-g { display:inline-flex; align-items:center; gap:.4rem; border:1px solid var(--border); background:var(--white); border-radius:999px; padding:.32rem .75rem; font:600 .8rem 'Inter',sans-serif; cursor:pointer; color:var(--text); transition:all .15s; }
+      .cv-g i { width:10px; height:10px; border-radius:50%; background:var(--c); }
+      .cv-g small { color:var(--text-light); font-weight:500; }
+      .cv-g.on { background:var(--c); border-color:var(--c); color:#fff; } .cv-g.on i { background:#fff; } .cv-g.on small { color:rgba(255,255,255,.8); }
+      .cv-g.all.on { background:var(--primary); border-color:var(--primary); }
+      .cal-item .cal-bubble { border-color:var(--c) !important; color:var(--c); }
+      .cal-item.dated .cal-bubble { background:var(--c); color:#fff; }
+      .cal-item.ech .cal-bubble { background:#fff; color:var(--c); }
+      .cal-item.tbd .cal-bubble { background:#fff; border-style:dashed !important; }
+      .cal-item .cal-card { border-left:4px solid var(--c); }
+      .cv-inst { display:inline-flex; align-items:center; gap:.3rem; font:600 .7rem 'Inter',sans-serif; text-transform:uppercase; letter-spacing:.06em; color:var(--c); margin-bottom:.15rem; }
+      .cv-docs { display:inline-flex; gap:.3rem; }
+      .cv-doc { font:700 .64rem 'Inter',sans-serif; letter-spacing:.05em; border-radius:6px; padding:.12rem .4rem; border:1px solid #CBD5E0; color:#A0AEC0; }
+      .cv-doc.ok { background:#111; border-color:#111; color:#fff; }
+      .cv-doc.wait { border-style:dashed; color:#718096; }
+      .lb-docs { display:grid; gap:.5rem; margin:1rem 0; }
+      .lb-doc { display:flex; align-items:center; gap:.75rem; background:var(--bg); border-radius:12px; padding:.6rem .9rem; }
+      .lb-doc .ic { width:2rem; height:2rem; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#fff; font-size:1rem; }
+      .lb-doc b { display:block; font-size:.88rem; color:var(--primary); } .lb-doc span { font-size:.8rem; color:var(--text-light); }
+      .lb-doc a { margin-left:auto; } .lb-doc.ok .ic { background:#E6F4EA; }
+      .cv-empty { text-align:center; padding:2rem; color:var(--text-light); border:1px dashed var(--border); border-radius:14px; background:var(--white); }
+    </style>
 
-    <div class="cal-intro">
-      <div class="cal-filters" role="group" aria-label="Filtrer le calendrier">
-        <button class="cal-chip on" data-f="all">Tout</button>
-        <button class="cal-chip" data-f="assembly">Assemblées</button>
-        <button class="cal-chip" data-f="deadline">Échéances</button>
-        <button class="cal-chip" data-f="tbd">Dates à fixer</button>
-      </div>
-      <a class="cal-pdf" href="documents/2026-11-28-RPGG-calendrier-instances-2026-2027.pdf" target="_blank" rel="noopener">⬇ Calendrier complet (PDF)</a>
+    <div class="cv-top">
+      <div class="cv-seg" id="cv-per"><button class="on" data-p="up">À venir</button><button data-p="past">Passés</button><button data-p="all">Tout</button></div>
+      <input id="cv-q" type="search" placeholder="Rechercher une réunion…" aria-label="Rechercher">
+      <label class="cv-chk"><input type="checkbox" id="cv-docs"> Avec documents</label>
+      <a class="cal-pdf" href="documents/2026-11-28-RPGG-calendrier-instances-2026-2027.pdf" target="_blank" rel="noopener">⬇ Calendrier (PDF)</a>
     </div>
+    <div class="cv-groups" id="cv-groups"></div>
 
     <div id="cal-next" class="cal-next" tabindex="0"></div>
     <div id="cal-track" class="cal-track"></div>
-    <p style="color: var(--text-light); font-size:.85rem; margin-top:1rem;">Cliquez sur un événement pour voir les détails, l'avis de convocation ou l'ajouter à votre agenda.</p>
+    <p style="color: var(--text-light); font-size:.82rem; margin-top:1rem;">Légende des documents : <span class="cv-doc ok">AVIS</span> disponible · <span class="cv-doc wait">PV</span> à venir ou à adopter · <span class="cv-doc">PV</span> non publié en ligne. Cliquez sur une réunion pour l'avis, l'ordre du jour, le procès-verbal ou l'ajout à votre agenda.</p>
 
     <div id="lb" class="lb" role="dialog" aria-modal="true" aria-labelledby="lb-title">
       <div class="lb-box">
-        <div class="lb-head"><div id="lb-bubble" class="cal-bubble"></div><div><h3 id="lb-title"></h3><div id="lb-pills" class="cal-meta"></div></div><button class="lb-close" aria-label="Fermer">×</button></div>
+        <div class="lb-head"><div id="lb-bubble" class="cal-bubble"></div><div><div id="lb-inst" class="cv-inst"></div><h3 id="lb-title"></h3><div id="lb-pills" class="cal-meta"></div></div><button class="lb-close" aria-label="Fermer">×</button></div>
         <div id="lb-body" class="lb-body"></div>
       </div>
     </div>
 
     <script>
     (function(){
-      const MOIS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-      const MOISL = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
-      const LIEU_CEGEP = 'Cégep de la Gaspésie et des Îles, campus de Gaspé, local R26';
-      const LIEU_STM = 'Salle de St-Majorique, 3, montée de Corte-Réal, Gaspé';
-      const EV = [
-        { d:'2026-12-03', t:'16:00', end:'16:50', type:'assembly', title:'Réunion du Comité exécutif (CMEX)', lieu:LIEU_CEGEP,
-          desc:'Le Comité exécutif prépare les recommandations soumises au Conseil élargi et convoque l’assemblée générale annuelle.',
-          points:['Suivi du Comité de relations professionnelles du 2026-11-10','Poste de pompier technique mécanique','Représentants en santé et en sécurité : intérim et appel de candidatures','Convocation de l’assemblée générale ordinaire annuelle du 2027-01-27'],
-          pdf:'documents/2026-11-28-CMEX-avis-convocation-2026-12-03.pdf' },
-        { d:'2026-12-03', t:'17:00', end:'19:00', type:'assembly', title:'Assemblée du Conseil élargi (CMEL)', lieu:LIEU_CEGEP,
-          desc:'Le Conseil élargi nomme les représentants, recommande les amendements aux règlements et se prononce sur les lettres d’entente.',
-          points:['Représentants en santé et en sécurité : discussion et ouverture du rôle aux membres','Comité de négociation et groupes de travail','Projet d’amendement aux règlements pour l’assemblée de janvier'],
-          pdf:'documents/2026-11-28-CMEL-avis-convocation-2026-12-03.pdf' },
-        { d:'2026-12-28', type:'deadline', title:'Annonce des élections et date limite des amendements',
-          desc:'La personne secrétaire correspondante annonce les postes de personnes dirigeantes en élection. C’est aussi la date limite pour remettre à la présidence un projet d’amendement aux règlements.',
-          points:['30 jours avant l’assemblée (art. 10.02 et 23)'] },
-        { d:'2027-01-12', type:'deadline', title:'Date limite des candidatures',
-          desc:'Faites parvenir votre candidature à la personne secrétaire correspondante, en précisant le poste visé. Une seule candidature par membre.',
-          points:['15 jours avant l’assemblée (art. 10.02)','Un poste sans candidature fera l’objet de mises en candidature sur place'],
-          mail:'regroupement@incendiegaspe.com' },
-        { d:'2027-01-15', type:'deadline', title:'Envoi de l’avis de convocation',
-          desc:'Tous les membres reçoivent l’avis officiel de l’assemblée annuelle.',
-          points:['Ordre du jour et procès-verbal de la dernière assemblée','États financiers 2026 et projet de budget 2027','Liste des candidatures et projets de résolution'] },
-        { d:'2027-01-27', t:'19:00', end:'21:30', type:'assembly', title:'Assemblée générale ordinaire annuelle', lieu:LIEU_STM+' (mode hybride)',
-          desc:'L’instance suprême du Regroupement. Votre présence assure le quorum ; votre vote engage le Regroupement.',
-          points:['États financiers 2026 et budget 2027','Modification aux Statuts et Règlements (vote aux deux tiers)','Création des groupes de travail sur l’entente','Procédure de grief et d’arbitrage','Élections aux postes de personnes dirigeantes (au dernier point)'],
-          avis:'2027-01-15' },
-        { tbd:'Décembre 2026', type:'tbd', title:'Comité exécutif : représentants SST', desc:'Décision sur les représentants en santé et en sécurité et lancement de l’appel de candidatures par secteur (Nord, Sud). Les représentants actuels restent en poste par intérim.' },
-        { tbd:'Après l’appel', type:'tbd', title:'Comité exécutif : désignation d’un représentant SST par secteur', desc:'Après la clôture de l’appel de candidatures. Ratification à l’assemblée annuelle.' },
-        { tbd:'Début janvier 2027', type:'tbd', title:'Comité exécutif : états financiers et budget', desc:'Adoption des états financiers 2026, du projet de budget 2027 et des documents de l’assemblée, au plus tard le 2027-01-13.' },
-        { tbd:'Déc. 2026 à avr. 2027', type:'tbd', title:'Comité de relations professionnelles', desc:'Réunions mensuelles avec la partie patronale. Dates à convenir.' },
-        { tbd:'Après nomination', type:'tbd', title:'Première réunion du comité paritaire de SST', desc:'Une fois les représentants des deux parties nommés.' },
-        { tbd:'Hiver 2027', type:'tbd', title:'Comité de négociation et groupes de travail', desc:'Rencontres de démarrage, après leur création par l’assemblée du 2027-01-27.' }
-      ];
-      const today = new Date(); today.setHours(0,0,0,0);
-      const dt = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
-      const days = s => Math.round((dt(s)-today)/864e5);
-      const rel = n => n===0 ? 'Aujourd’hui' : n===1 ? 'Demain' : n>1 ? 'Dans '+n+' jours' : 'Passé';
-      const bubble = e => e.d ? `${dt(e.d).getDate()}<small>${MOIS[dt(e.d).getMonth()]}</small>` : '?';
-      const pills = e => {
-        let p = e.type==='tbd' ? '<span class="pill afx">À fixer</span>' : '<span class="pill fix">Fixée</span>';
-        if (e.d && days(e.d)>=0) p += ` <span class="pill when">${rel(days(e.d))}</span>`;
-        if (e.pdf) p += ' <span class="pill doc">Avis de convocation</span>';
-        return p;
-      };
-      const meta = e => (e.t ? e.t.replace(':','h')+' · ' : '') + (e.lieu || (e.tbd ? e.tbd : ''));
-      const track = document.getElementById('cal-track');
-      let lastMonth = '';
-      EV.forEach((e,i) => {
-        const key = e.d ? MOISL[dt(e.d).getMonth()]+' '+dt(e.d).getFullYear() : 'Rencontres à prévoir';
-        if (key!==lastMonth) { track.insertAdjacentHTML('beforeend', `<div class="cal-month" data-g="${e.type==='tbd'?'tbd':'dated'}">${key}</div>`); lastMonth=key; }
-        const past = e.d && days(e.d)<0 ? ' past' : '';
-        track.insertAdjacentHTML('beforeend', `<div class="cal-item ${e.type}${past}" data-i="${i}" tabindex="0" role="button" aria-label="${e.title}">
-          <div class="cal-bubble">${bubble(e)}</div>
-          <div class="cal-card"><h4>${e.title}</h4><div class="cal-meta">${meta(e) ? '<span>'+meta(e)+'</span>' : ''} ${pills(e)}</div></div></div>`);
-      });
-      const nxt = EV.find(e => e.d && e.type==='assembly' && days(e.d)>=0);
-      const nb = document.getElementById('cal-next');
-      if (nxt) { const n = days(nxt.d);
-        nb.innerHTML = `<div class="big">${n}<small>${n===1?'jour':'jours'}</small></div><div><h3>Prochaine rencontre : ${nxt.title}</h3><p>${nxt.d} · ${nxt.t.replace(':','h')} · ${nxt.lieu}</p></div>`;
-        nb.onclick = () => open(EV.indexOf(nxt)); nb.onkeydown = k => { if (k.key==='Enter') open(EV.indexOf(nxt)); };
-      } else nb.style.display='none';
-
-      const ics = e => {
-        const s = e.d.replace(/-/g,''), st=(e.t||'09:00').replace(':','')+'00', en=(e.end||e.t||'10:00').replace(':','')+'00';
-        const body = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//RPGG//Calendrier//FR','BEGIN:VEVENT','UID:rpgg-'+s+'-'+st+'@incendiegaspe.com',
-          e.t ? 'DTSTART;TZID=America/Toronto:'+s+'T'+st : 'DTSTART;VALUE=DATE:'+s,
-          e.t ? 'DTEND;TZID=America/Toronto:'+s+'T'+en : '',
-          'SUMMARY:RPGG - '+e.title, e.lieu ? 'LOCATION:'+e.lieu.replace(/,/g,'\\,') : '', 'DESCRIPTION:'+e.desc.replace(/,/g,'\\,'),
-          'END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
-        return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(body);
-      };
-      const lb = document.getElementById('lb');
-      function open(i){
-        const e = EV[i];
-        document.getElementById('lb-bubble').className = 'cal-bubble'+(e.type==='assembly'?'':'') ;
-        document.getElementById('lb-bubble').style.cssText = e.type==='assembly' ? 'background:var(--accent);border-color:var(--accent);color:#fff' : e.type==='tbd' ? 'border-style:dashed;border-color:#A0AEC0;color:#718096' : '';
-        document.getElementById('lb-bubble').innerHTML = bubble(e);
-        document.getElementById('lb-title').textContent = e.title;
-        document.getElementById('lb-pills').innerHTML = pills(e);
-        let h = '<div class="lb-facts">';
-        h += `<div class="lb-fact"><b>Date</b>${e.d || e.tbd}</div>`;
-        if (e.t) h += `<div class="lb-fact"><b>Heure</b>${e.t.replace(':','h')}</div>`;
-        if (e.lieu) h += `<div class="lb-fact"><b>Lieu</b>${e.lieu}</div>`;
-        h += '</div>' + `<p>${e.desc}</p>`;
-        if (e.points) h += '<ul>' + e.points.map(p=>`<li>${p}</li>`).join('') + '</ul>';
-        h += '<div class="lb-actions">';
-        if (e.d) h += `<a class="btn dark" download="RPGG-${e.d}.ics" href="${ics(e)}">📅 Ajouter à mon agenda</a>`;
-        if (e.pdf) h += `<a class="btn light" href="${e.pdf}" target="_blank" rel="noopener">Ouvrir l’avis (PDF)</a>`;
-        if (e.mail) h += `<a class="btn light" href="mailto:${e.mail}?subject=Candidature%20-%20%C3%A9lections%202027-01-27">✉ Envoyer ma candidature</a>`;
-        h += '</div>';
-        if (e.pdf) h += `<iframe class="lb-frame" src="${e.pdf}#view=FitH" title="Avis de convocation"></iframe>`;
-        if (e.avis) h += `<div class="lb-note">L’avis de convocation officiel sera publié ici au plus tard le ${e.avis}, avec l’ordre du jour complet, les états financiers et la liste des candidatures.</div>`;
-        document.getElementById('lb-body').innerHTML = h;
-        lb.classList.add('open'); document.body.style.overflow='hidden'; lb.querySelector('.lb-close').focus();
+      const G = {"ag": {"n": "Assemblées générales", "c": "#C8102E", "i": "👥"}, "cmex": {"n": "Comité exécutif", "c": "#111111", "i": "🧭"}, "cmel": {"n": "Conseil élargi", "c": "#2B6CB0", "i": "🤝"}, "sect": {"n": "Secteurs et casernes", "c": "#0F766E", "i": "📍"}, "nego": {"n": "Négociation", "c": "#6B46C1", "i": "📝"}, "gt": {"n": "Groupes de travail", "c": "#B7791F", "i": "🛠️"}, "crp": {"n": "Relations professionnelles", "c": "#C05621", "i": "💬"}, "sst": {"n": "Santé et sécurité", "c": "#2F855A", "i": "🦺"}, "ech": {"n": "Échéances", "c": "#718096", "i": "⏳"}};
+      const EV = [{"d": "2026-12-03", "t": "16:00", "end": "16:50", "g": "cmex", "title": "Réunion du Comité exécutif (CMEX-26A)", "lieu": "Cégep de la Gaspésie et des Îles, campus de Gaspé, local R26", "desc": "Le Comité exécutif prépare les recommandations soumises au Conseil élargi et convoque l'assemblée générale annuelle.", "points": ["Suivi du Comité de relations professionnelles du 2026-11-10", "Poste de pompier technique mécanique", "Représentants en santé et en sécurité : intérim et appel de candidatures", "Convocation de l'assemblée générale ordinaire annuelle du 2027-01-27"], "docs": {"avis": "documents/2026-11-28-CMEX-avis-convocation-2026-12-03.pdf", "odj": "documents/2026-11-28-CMEX-avis-convocation-2026-12-03.pdf"}}, {"d": "2026-12-03", "t": "17:00", "end": "19:00", "g": "cmel", "title": "Assemblée du Conseil élargi (CMEL-26A)", "lieu": "Cégep de la Gaspésie et des Îles, campus de Gaspé, local R26", "desc": "Le Conseil élargi nomme les représentants, recommande les amendements aux règlements et se prononce sur les lettres d'entente.", "points": ["Représentants en santé et en sécurité : discussion et ouverture du rôle aux membres", "Comité de négociation et groupes de travail", "Projet d'amendement aux règlements pour l'assemblée de janvier"], "docs": {"avis": "documents/2026-11-28-CMEL-avis-convocation-2026-12-03.pdf", "odj": "documents/2026-11-28-CMEL-avis-convocation-2026-12-03.pdf"}}, {"d": "2026-12-28", "g": "ech", "title": "Annonce des élections et date limite des amendements", "desc": "La personne secrétaire correspondante annonce les postes de personnes dirigeantes en élection. Date limite pour remettre à la présidence un projet d'amendement aux règlements.", "points": ["30 jours avant l'assemblée (art. 10.02 et 23)"]}, {"d": "2027-01-12", "g": "ech", "title": "Date limite des candidatures", "mail": "regroupement@incendiegaspe.com", "desc": "Faites parvenir votre candidature à la personne secrétaire correspondante, en précisant le poste visé. Une seule candidature par membre.", "points": ["15 jours avant l'assemblée (art. 10.02)", "Un poste sans candidature fera l'objet de mises en candidature sur place"]}, {"d": "2027-01-15", "g": "ech", "title": "Envoi de l'avis de convocation de l'AGO", "desc": "Tous les membres reçoivent l'avis officiel de l'assemblée annuelle.", "points": ["Ordre du jour et procès-verbaux des dernières assemblées", "États financiers 2026 et projet de budget 2027", "Liste des candidatures et projets de résolution"]}, {"d": "2027-01-27", "t": "19:00", "end": "21:30", "g": "ag", "title": "Assemblée générale ordinaire annuelle", "lieu": "Salle de St-Majorique, 3, montée de Corte-Réal, Gaspé (mode hybride)", "desc": "L'instance suprême du Regroupement. Votre présence assure le quorum ; votre vote engage le Regroupement.", "points": ["États financiers 2026 et budget 2027", "Modification aux Statuts et Règlements (vote aux deux tiers)", "Création des groupes de travail sur l’entente", "Procédure de grief et d’arbitrage", "Élections aux postes de personnes dirigeantes (au dernier point)"], "docs": {"avis": "@2027-01-15", "odj": "@2027-01-15"}}, {"tbd": "Décembre 2026", "g": "cmex", "title": "Comité exécutif : représentants SST", "desc": "Décision sur les représentants en santé et en sécurité et lancement de l'appel de candidatures par secteur (Nord, Sud). Les représentants actuels restent en poste par intérim."}, {"tbd": "Après l'appel", "g": "cmex", "title": "Comité exécutif : désignation d'un représentant SST par secteur", "desc": "Après la clôture de l'appel de candidatures. Ratification à l'assemblée annuelle."}, {"tbd": "Début janvier 2027", "g": "cmex", "title": "Comité exécutif : états financiers et budget", "desc": "Adoption des états financiers 2026, du projet de budget 2027 et des documents de l'assemblée, au plus tard le 2027-01-13."}, {"tbd": "Déc. 2026 à avr. 2027", "g": "crp", "title": "Comité de relations professionnelles (mensuel)", "desc": "Réunions mensuelles avec la partie patronale. Dates à convenir."}, {"tbd": "Après nomination", "g": "sst", "title": "Première réunion du comité paritaire de SST", "desc": "Une fois les représentants des deux parties nommés."}, {"tbd": "Hiver 2027", "g": "nego", "title": "Comité de négociation : démarrage", "desc": "Rencontre de démarrage du comité nommé par le Conseil élargi."}, {"tbd": "Hiver 2027", "g": "gt", "title": "Groupes de travail GT1 à GT4 : démarrage", "desc": "Après leur création par l'assemblée du 2027-01-27."}, {"tbd": "Au besoin", "g": "sect", "title": "Assemblées de secteur (Nord, Sud)", "desc": "Pour élire ou remplacer les personnes déléguées syndicales. Avis de 24 heures."}, {"d": "2026-11-10", "g": "crp", "title": "Comité de relations professionnelles", "desc": "Rencontre avec la partie patronale.", "docs": {"cr": "np"}}, {"d": "2026-05-11", "t": "19:00", "g": "ag", "title": "Assemblée générale ordinaire des membres", "lieu": "Salle de St-Majorique, 3, montée de Corte-Réal, Gaspé", "desc": "Présentation par la partie patronale de la nouvelle structure du service, période de questions et discussion entre les membres.", "docs": {"pv": "adopt"}}, {"d": "2026-03-23", "g": "ag", "title": "Assemblée générale annuelle des membres 2026", "desc": "Assemblée annuelle 2026.", "docs": {"avis": "https://docs.google.com/document/d/16GvN1zzlApW9yb6YpvGVZAFfGI4jCr1ncCDphrifUCg/edit?usp=drivesdk", "pv": "adopt"}}, {"d": "2026-03-12", "g": "crp", "title": "Comité de relations de travail", "desc": "Rencontre avec la partie patronale.", "docs": {"cr": "np"}}, {"d": "2026-03-02", "g": "ag", "title": "Réunions des membres", "desc": "Deux réunions des membres, initialement convoquées pour le 2026-03-12, puis déplacées au 2026-03-02.", "docs": {"avis": "https://drive.google.com/file/d/11_A9csNiYSabC7qGdFwC4yfxNT5Otmgu/view?usp=drivesdk", "avis0": "https://drive.google.com/file/d/1Thmmmt4tDFiecHD6mWAhPzyb1n3luMBQ/view?usp=drivesdk", "pv": "adopt"}}, {"d": "2025-08-20", "g": "nego", "title": "Comité de négociation et partie patronale", "desc": "Présentation de l'état des opinions des membres sur la contre-proposition.", "docs": {"cr": "np"}}, {"d": "2025-08-13", "g": "ag", "title": "Assemblée extraordinaire des membres (suite)", "desc": "Présentation de la contre-proposition par le Comité de négociation et discussion entre membres.", "docs": {"pv": "np"}}, {"d": "2025-08-07", "g": "ag", "title": "Assemblée extraordinaire des membres", "desc": "Présentation, discussion et adoption de la contre-proposition de la partie patronale.", "docs": {"avis": "https://drive.google.com/file/d/1ROKFco88OsJG1D9pwrwGRvqbyb47xCzc/view?usp=drivesdk", "odj": "https://drive.google.com/file/d/1sRgTK9aEFYMR6b3e3zy1zQDQo1mMWJQp/view?usp=drivesdk", "pv": "np"}}, {"d": "2025-07-03", "g": "nego", "title": "Comité de négociation et partie patronale", "desc": "Réception officielle des commentaires, rétroactions et contre-offres.", "docs": {"cr": "np"}}, {"d": "2025-05-05", "g": "nego", "title": "Comité de négociation et partie patronale", "desc": "Séance de négociation.", "docs": {"cr": "np"}}, {"d": "2025-03-05", "g": "nego", "title": "Comité de négociation et partie patronale", "desc": "Séance de négociation.", "docs": {"cr": "np"}}, {"d": "2025-02-05", "g": "nego", "title": "Comité de négociation et partie patronale", "desc": "Séance de négociation.", "docs": {"cr": "np"}}, {"d": "2025-01-22", "g": "nego", "title": "Comité de négociation et partie patronale", "desc": "Séance de négociation.", "docs": {"cr": "np"}}, {"d": "2024-12-18", "g": "nego", "title": "Comité de négociation et partie patronale", "desc": "Dépôt et discussion officielle des demandes.", "docs": {"cr": "np"}}, {"d": "2024-12-17", "t": "19:00", "g": "ag", "title": "Assemblée générale des membres", "desc": "Discussion des points apportés par la partie patronale.", "docs": {"avis": "np", "pv": "np"}}, {"d": "2024-12-08", "g": "cmel", "title": "Assemblée du Conseil élargi (CMEL-24D)", "desc": "Révision de l'ensemble des propositions.", "docs": {"avis": "np", "pv": "np"}}, {"d": "2024-11-30", "g": "ech", "title": "Date limite : consolidation des propositions", "desc": "Consolidation dans la base de données des propositions."}, {"d": "2024-11-28", "g": "ech", "title": "Date limite : remise des propositions par les délégués", "desc": "Les représentants de secteur du Conseil élargi remettent les propositions."}, {"d": "2024-11-27", "t": "19:00", "g": "sect", "title": "Rassemblement des casernes 45, 46, 47 et 52", "desc": "Discussions et réception de propositions pour la négociation."}, {"d": "2024-11-26", "t": "19:00", "g": "sect", "title": "Rassemblement des casernes 48 et 49", "lieu": "Caserne 48", "desc": "Discussions et réception de propositions pour la négociation."}, {"d": "2024-11-26", "g": "nego", "title": "Comité de négociation et partie patronale", "desc": "Mise à jour et introductions.", "docs": {"cr": "np"}}, {"d": "2024-11-24", "t": "19:00", "g": "cmel", "title": "Assemblée du Conseil élargi (CMEL-24B)", "lieu": "Google Meet", "desc": "Élections du Comité de négociation.", "docs": {"pv": "https://regroupement.incendiegaspe.com/hubfs/2024-11-24%20-%20CMEL%20-%20Proc%C3%A8s%20verbal%20du%20CMEL-B.pdf"}}, {"d": "2024-11-19", "t": "19:30", "g": "cmel", "title": "Assemblée du Conseil élargi (CMEL-24A)", "lieu": "Google Meet", "desc": "Élections du Comité de négociation. Réunion déplacée du 2024-11-17.", "docs": {"pv": "https://regroupement.incendiegaspe.com/hubfs/2024-11-19%20-%20CMEL%20-%20Proc%C3%A8s%20verbal%20du%20CMEL-A.pdf"}}, {"d": "2024-11-17", "t": "15:00", "g": "cmex", "title": "Assemblée du Conseil d'administration (CMEX-24A)", "lieu": "Google Meet", "desc": "Réunion du Comité exécutif.", "docs": {"pv": "https://regroupement.incendiegaspe.com/hubfs/2024-11-17%20-%20CMEX%20-%20Proc%C3%A8s%20verbal%20du%20CMEX-A%20%282%29.pdf"}}, {"d": "2024-11-06", "t": "19:45", "g": "ag", "title": "Assemblée générale annuelle des membres", "lieu": "Salle de St-Majorique, 3, montée de Corte-Réal, Gaspé", "desc": "Assemblée annuelle 2024.", "docs": {"avis": "np", "pv": "https://drive.google.com/file/d/1UYJj5gqBQuQwWc9JG435SpeLr7qDpj72/view?usp=drivesdk"}}, {"d": "2024-11-06", "t": "19:00", "g": "ag", "title": "Assemblée extraordinaire des membres", "lieu": "Salle de St-Majorique, 3, montée de Corte-Réal, Gaspé", "desc": "Adoption du Règlement no 1.", "docs": {"avis": "np", "pv": "https://drive.google.com/file/d/1ZrQGFKWnxFh4ylLhD0LJqraZ-Hyq7Om_/view?usp=drivesdk"}}, {"d": "2024-11-03", "g": "ech", "title": "Date limite : sondage confidentiel de propositions #2024-01", "desc": "Date limite initiale ; prolongée jusqu'au 2024-11-06."}, {"d": "2024-10-16", "g": "crp", "title": "Rencontre informelle CA et partie patronale", "desc": "Établissement d'un échéancier.", "docs": {"cr": "np"}}, {"d": "2024-09-08", "g": "ag", "title": "Réunion extraordinaire des membres", "desc": "Présentation et adoption du Règlement no 2.", "docs": {"pv": "np"}}, {"d": "2023-11-07", "g": "crp", "title": "Rencontre informelle CA et partie patronale", "desc": "Échéancier préliminaire de la Ville.", "docs": {"cr": "np"}}, {"d": "2023-10-27", "g": "ag", "title": "Assemblée générale annuelle 2021 (partie 2)", "lieu": "Salle de St-Majorique, 3, montée de Corte-Réal, Gaspé", "desc": "Suite de l’AGA 2021.", "docs": {"pv": "np"}}, {"d": "2023-09-08", "g": "ag", "title": "Assemblée générale annuelle 2021 (partie 1)", "lieu": "Salle de St-Majorique, 3, montée de Corte-Réal, Gaspé", "desc": "AGA 2021.", "docs": {"pv": "np"}}];
+      const GOV = ['ag','cmex','cmel'];
+      const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'], MOISL=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+      const today=new Date(); today.setHours(0,0,0,0);
+      const dt=s=>{const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d);}, days=s=>Math.round((dt(s)-today)/864e5);
+      const isUp=e=>!e.d || days(e.d)>=0, norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+      // statut des documents
+      EV.forEach(e=>{ e.docs=e.docs||{}; if(GOV.includes(e.g)&&e.d){ if(!e.docs.avis) e.docs.avis = isUp(e)?'soon':'np'; if(!e.docs.pv) e.docs.pv = isUp(e)?'after':'np'; } });
+      const url=v=>v && (v.startsWith('http')||v.startsWith('documents/'));
+      const hasDoc=e=>Object.values(e.docs).some(url);
+      const DL={avis:'AVIS',odj:'ODJ',pv:'PV',cr:'CR'};
+      const chip=(k,v)=>`<span class="cv-doc ${url(v)?'ok':(['adopt','after','soon'].includes(v)||(v||'').startsWith('@'))?'wait':''}">${DL[k]}</span>`;
+      const chips=e=>{ const o=['avis','odj','pv'].filter(k=>e.docs[k]).map(k=>chip(k,e.docs[k])).join(''); return o?`<span class="cv-docs">${o}</span>`:''; };
+      const bubble=e=>e.d?`${dt(e.d).getDate()}<small>${MOIS[dt(e.d).getMonth()]}</small>`:'?';
+      const rel=n=>n===0?'Aujourd\u2019hui':n===1?'Demain':'Dans '+n+' jours';
+      let per='up', sel=new Set();
+      const $=id=>document.getElementById(id);
+      const counts={}; EV.forEach(e=>counts[e.g]=(counts[e.g]||0)+1);
+      $('cv-groups').innerHTML='<button class="cv-g all on" data-g="">Toutes les instances</button>'+Object.entries(G).filter(([k])=>counts[k]).map(([k,g])=>`<button class="cv-g" data-g="${k}" style="--c:${g.c}"><i></i>${g.n} <small>${counts[k]}</small></button>`).join('');
+      $('cv-groups').querySelectorAll('.cv-g').forEach(b=>b.onclick=()=>{ const g=b.dataset.g;
+        if(!g){ sel.clear(); } else { sel.has(g)?sel.delete(g):sel.add(g); }
+        $('cv-groups').querySelectorAll('.cv-g').forEach(x=>x.classList.toggle('on', x.dataset.g? sel.has(x.dataset.g) : !sel.size)); draw(); });
+      $('cv-per').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('cv-per').querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); per=b.dataset.p; draw(); });
+      $('cv-q').oninput=draw; $('cv-docs').onchange=draw;
+      function draw(){
+        const q=norm($('cv-q').value), od=$('cv-docs').checked;
+        let L=EV.map((e,i)=>({e,i})).filter(({e})=>(per==='all'||(per==='up'?isUp(e):!isUp(e))) && (!sel.size||sel.has(e.g)) && (!od||hasDoc(e)) && (!q||norm(e.title+' '+(e.desc||'')+' '+G[e.g].n).includes(q)));
+        L.sort((a,b)=>{ const x=a.e.d||'9999', y=b.e.d||'9999'; return per==='past' ? y.localeCompare(x)||(b.e.t||'').localeCompare(a.e.t||'') : x.localeCompare(y)||(a.e.t||'').localeCompare(b.e.t||''); });
+        const tr=$('cal-track'); let last='', h='';
+        L.forEach(({e,i})=>{
+          const key=e.d?MOISL[dt(e.d).getMonth()]+' '+dt(e.d).getFullYear():'Rencontres à prévoir (dates à fixer)';
+          if(key!==last){ h+=`<div class="cal-month">${key}</div>`; last=key; }
+          const g=G[e.g], cls=e.d?(e.g==='ech'?'ech':'dated'):'tbd';
+          const meta=(e.t?e.t.replace(':','h')+' · ':'')+(e.lieu||e.tbd||'');
+          const when=e.d&&days(e.d)>=0?`<span class="pill when">${rel(days(e.d))}</span>`:(e.d?'':'<span class="pill afx">À fixer</span>');
+          h+=`<div class="cal-item ${cls}${e.d&&days(e.d)<0&&per!=='past'?' past':''}" data-i="${i}" tabindex="0" role="button" style="--c:${g.c}"><div class="cal-bubble">${bubble(e)}</div>
+             <div class="cal-card"><div class="cv-inst">${g.i} ${g.n}</div><h4>${e.title}</h4><div class="cal-meta">${meta?'<span>'+meta+'</span>':''} ${when} ${chips(e)}</div></div></div>`;
+        });
+        if(nxt) nb.style.display = per==='past' ? 'none' : '';
+        tr.innerHTML = h || '<div class="cv-empty">Aucune réunion ne correspond à ces filtres.</div>';
+        tr.querySelectorAll('.cal-item').forEach(el=>{ el.onclick=()=>open(+el.dataset.i); el.onkeydown=k=>{ if(k.key==='Enter'||k.key===' '){k.preventDefault(); open(+el.dataset.i);} }; });
       }
-      function close(){ lb.classList.remove('open'); document.body.style.overflow=''; document.getElementById('lb-body').innerHTML=''; }
-      lb.querySelector('.lb-close').onclick = close;
-      lb.onclick = ev => { if (ev.target===lb) close(); };
-      document.addEventListener('keydown', ev => { if (ev.key==='Escape' && lb.classList.contains('open')) close(); });
-      track.querySelectorAll('.cal-item').forEach(el => { el.onclick = () => open(+el.dataset.i); el.onkeydown = k => { if (k.key==='Enter'||k.key===' ') { k.preventDefault(); open(+el.dataset.i); } }; });
-      document.querySelectorAll('.cal-chip').forEach(c => c.onclick = () => {
-        document.querySelectorAll('.cal-chip').forEach(x=>x.classList.remove('on')); c.classList.add('on');
-        const f = c.dataset.f;
-        track.querySelectorAll('.cal-item').forEach(el => el.classList.toggle('hidden', f!=='all' && !el.classList.contains(f)));
-        track.querySelectorAll('.cal-month').forEach(m => { let n=m.nextElementSibling, vis=false; while(n && !n.classList.contains('cal-month')) { if(!n.classList.contains('hidden')) vis=true; n=n.nextElementSibling; } m.style.display = vis?'':'none'; });
-      });
+      var nxt=EV.filter(e=>e.d&&e.g!=='ech'&&days(e.d)>=0).sort((a,b)=>(a.d+(a.t||'')).localeCompare(b.d+(b.t||'')))[0], nb=$('cal-next');
+      if(nxt){ const n=days(nxt.d); nb.innerHTML=`<div class="big">${n}<small>${n===1?'jour':'jours'}</small></div><div><h3>Prochaine réunion : ${nxt.title}</h3><p>${nxt.d}${nxt.t?' · '+nxt.t.replace(':','h'):''}${nxt.lieu?' · '+nxt.lieu:''}</p></div>`; nb.onclick=()=>open(EV.indexOf(nxt)); } else nb.style.display='none';
+      const ics=e=>{ const s=e.d.replace(/-/g,''), st=(e.t||'09:00').replace(':','')+'00', en=(e.end||e.t||'10:00').replace(':','')+'00', esc=x=>x.replace(/,/g,'\\,');
+        const b=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//RPGG//Calendrier//FR','BEGIN:VEVENT','UID:rpgg-'+s+'-'+st+'-'+e.g+'@incendiegaspe.com', e.t?'DTSTART;TZID=America/Toronto:'+s+'T'+st:'DTSTART;VALUE=DATE:'+s, e.t?'DTEND;TZID=America/Toronto:'+s+'T'+en:'', 'SUMMARY:RPGG - '+e.title, e.lieu?'LOCATION:'+esc(e.lieu):'', 'DESCRIPTION:'+esc(e.desc||''),'END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+        return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(b); };
+      const ST={np:'Non publié en ligne',adopt:'À adopter à la prochaine assemblée générale',after:'Publié après adoption',soon:'Sera publié avec la convocation'};
+      const docRow=(ic,lab,v)=>{ if(!v) return ''; const ok=url(v); const txt=ok?'Disponible':(v.startsWith('@')?'Publié au plus tard le '+v.slice(1):ST[v]||v);
+        return `<div class="lb-doc ${ok?'ok':''}"><div class="ic">${ok?'✓':ic}</div><div><b>${lab}</b><span>${txt}</span></div>${ok?`<a class="btn light" href="${v}" target="_blank" rel="noopener">Ouvrir</a>`:''}</div>`; };
+      const lb=$('lb');
+      function open(i){
+        const e=EV[i], g=G[e.g];
+        const bb=$('lb-bubble'); bb.style.cssText=`border-color:${g.c};background:${e.d&&e.g!=='ech'?g.c:'#fff'};color:${e.d&&e.g!=='ech'?'#fff':g.c};${e.d?'':'border-style:dashed'}`; bb.innerHTML=bubble(e);
+        $('lb-inst').style.setProperty('--c',g.c); $('lb-inst').innerHTML=g.i+' '+g.n; $('lb-title').textContent=e.title;
+        $('lb-pills').innerHTML=(e.d&&days(e.d)>=0?`<span class="pill when">${rel(days(e.d))}</span>`:'')+' '+chips(e);
+        let h='<div class="lb-facts">'+`<div class="lb-fact"><b>Date</b>${e.d||e.tbd}</div>`+(e.t?`<div class="lb-fact"><b>Heure</b>${e.t.replace(':','h')}</div>`:'')+(e.lieu?`<div class="lb-fact"><b>Lieu</b>${e.lieu}</div>`:'')+'</div>';
+        h+=`<p>${e.desc||''}</p>`+(e.points?'<ul>'+e.points.map(p=>`<li>${p}</li>`).join('')+'</ul>':'');
+        const d=e.docs; let rows=docRow('📨','Avis de convocation',d.avis)+(d.avis0?docRow('📨','Avis initial (avant modification)',d.avis0):'')+(d.odj&&d.odj!==d.avis?docRow('📋','Ordre du jour',d.odj):(d.odj?docRow('📋','Ordre du jour (inclus dans l\u2019avis)',d.odj):''))+docRow('🖋️','Procès-verbal',d.pv)+(d.cr?docRow('💬','Compte rendu (avec la partie patronale)',d.cr):'');
+        if(rows) h+='<div class="lb-docs">'+rows+'</div>';
+        h+='<div class="lb-actions">'+(e.d&&isUp(e)?`<a class="btn dark" download="RPGG-${e.d}.ics" href="${ics(e)}">📅 Ajouter à mon agenda</a>`:'')+(e.mail?`<a class="btn light" href="mailto:${e.mail}?subject=Candidature%20-%20%C3%A9lections%202027-01-27">✉ Envoyer ma candidature</a>`:'')+'</div>';
+        if(url(d.avis)&&d.avis.startsWith('documents/')) h+=`<iframe class="lb-frame" src="${d.avis}#view=FitH" title="Avis de convocation"></iframe>`;
+        $('lb-body').innerHTML=h; lb.classList.add('open'); document.body.style.overflow='hidden'; lb.querySelector('.lb-close').focus();
+      }
+      function close(){ lb.classList.remove('open'); document.body.style.overflow=''; $('lb-body').innerHTML=''; }
+      lb.querySelector('.lb-close').onclick=close; lb.onclick=ev=>{ if(ev.target===lb) close(); };
+      document.addEventListener('keydown',ev=>{ if(ev.key==='Escape'&&lb.classList.contains('open')) close(); });
+      draw();
     })();
     </script>
-
-    <div class="collapsible-header" onclick="toggleCollapsible(this)" style="margin-top:1.5rem;">Événements passés</div>
-    <div class="collapsible-content">
-      <ul>
-        <li><strong>2026-11-10</strong> - Réunion du Comité de relations professionnelles avec la partie patronale</li>
-        <li><strong>2026-03-12</strong> - Réunion entre le Comité de relations de travail et la partie patronale</li>
-        <li><strong>2026-03-02</strong> - Réunions des membres</li>
-        <li><strong>2025-08-20</strong> - Réunion entre le Comité de négociation et la partie patronale pour présenter l'état des opinions des membres sur la contre-proposition</li>
-        <li><strong>2025-08-13</strong> - Assemblée extraordinaire des membres (suite à AE du 2025-08-07) pour la présentation de la contre-proposition par le Comité de négociation et discussion entre membres</li>
-        <li><strong>2025-08-07</strong> - Assemblée extraordinaire des membres pour la présentation, discussion et adoption de la contre-proposition de la partie patronale</li>
-        <li><strong>2025-07-03</strong> - Réunion entre le Comité de négociation et la partie patronale pour recevoir officiellement les commentaires, rétroactions et contre-offres</li>
-        <li><strong>2025-05-05</strong> - Réunion entre le Comité de négociation et la partie patronale</li>
-        <li><strong>2025-03-05</strong> - Réunion entre le Comité de négociation et la partie patronale</li>
-        <li><strong>2025-02-05</strong> - Réunion entre le Comité de négociation et la partie patronale</li>
-        <li><strong>2025-01-22</strong> - Réunion entre le Comité de négociation et la partie patronale</li>
-        <li><strong>2024-12-18</strong> - Réunion entre le Comité de négociation et la partie patronale pour déposer et discuter officiellement les demandes</li>
-        <li><strong>2024-12-17</strong> - 19h00 - AG des membres du Regroupement pour discuter des points apportés de la partie patronale</li>
-        <li><strong>2024-12-08</strong> - Assemblée du Conseil élargi pour réviser l'ensemble des propositions</li>
-        <li><strong>2024-11-30</strong> - Date limite pour la consolidation dans la base de données des propositions</li>
-        <li><strong>2024-11-28</strong> - Date limite pour les représentants de secteur du Comité élargi pour remettre les propositions</li>
-        <li><strong>2024-11-27</strong> - 19h00 - Rassemblement des pompiers des casernes 45, 46, 47, 52</li>
-        <li><strong>2024-11-26</strong> - 19h00 - Rassemblement des pompiers des casernes 48 et 49 @ Caserne 48</li>
-        <li><strong>2024-11-26</strong> - Réunion entre le Comité de négociation et la partie patronale pour mise à jour et introductions</li>
-        <li><strong>2024-11-24</strong> - 19h00 - Assemblée du Conseil élargi (avec élections du Comité de négociation) @ Google Meet</li>
-        <li><strong>2024-11-19</strong> - 19h30 - Assemblée du Conseil élargi (avec élections du Comité de négociation) @ Google Meet</li>
-        <li><strong>2024-11-17</strong> - 15h00 - Assemblée du Conseil d'administration @ Google Meet</li>
-        <li><strong>2024-11-17</strong> - 14h30 - Assemblée du Conseil élargi (déplacé au 2024-11-19)</li>
-        <li><strong>2024-11-06</strong> - 19h45 - Assemblée annuelle générale des membres @ Salle de St-Majorique</li>
-        <li><strong>2024-11-06</strong> - 19h00 - Assemblée extraordinaire des membres @ Salle de St-Majorique</li>
-        <li><strong>2024-11-06</strong> - Date limite pour les membres de répondre au sondage confidentiel de propositions #2024-01</li>
-        <li><strong>2024-11-05</strong> - Envoie du document de proposition par le CA pour le Règlement No. 1</li>
-        <li><strong>2024-11-05</strong> - Envoie d'un rappel de l'Avis de convocation aux membres</li>
-        <li><strong>2024-11-03</strong> - Date limite pour les membres d'envoyer leur propositions par voie de sondage confidentiel #2024-01</li>
-        <li><strong>2024-10-25</strong> - Envoie de premières communications officielles du CA depuis l'AGA de 2022</li>
-        <li><strong>2024-10-25</strong> - Envoie de l'Avis de convocation aux membres pour l'AGA et l'AG des membres</li>
-        <li><strong>2024-10-25</strong> - Formulaire web pour confirmer participation</li>
-        <li><strong>2024-10-16</strong> - Réunion informelle entre le CA et la partie patronale pour établir un échéancier</li>
-        <li><strong>2024-09-08</strong> - Réunion extraordinaire des membres pour présenter et adopter le Règlement No. 2</li>
-        <li><strong>2023-11-07</strong> - Réunion informelle entre le CA et la partie patronale pour déterminer l'échéancier préliminaire de la Ville</li>
-        <li><strong>2023-10-27</strong> - Réunion AGA 2021 (Partie 2) à la Salle de St-Majorique</li>
-        <li><strong>2023-09-08</strong> - Réunion AGA 2021 (Partie 1) à la Salle de St-Majorique</li>
-      </ul>
-    </div>
   </section>
 
   <!-- DOCUMENTS -->
